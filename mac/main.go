@@ -27,7 +27,7 @@ const bridge = `<script>
   const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>{const t=await r.text();if(!r.ok)throw new Error(t);return t;});
   window.getFolder=()=>fetch('/api/folder').then(r=>r.text());
   window.chooseFolder=()=>post('/api/choose').then(f=>{window.onFolderChosen&&window.onFolderChosen(f);return true;});
-  window.saveFile=(name,b64)=>post('/api/save',{name,data:b64}).catch(e=>{throw new Error(/fetch|network|load/i.test(e.message)?'o app foi fechado — abra o Letra ProPresenter de novo':e.message)});
+  window.saveFile=(name,b64)=>post('/api/save',{name,data:b64}).catch(e=>{throw new Error(/fetch|network|load/i.test(e.message)?'o app foi fechado — abra o lyrics2pro de novo':e.message)});
   window.showInFolder=p=>post('/api/reveal',{path:p});
   window.pptxToPdf=(name,b64)=>post('/api/pptx2pdf',{name,data:b64});
   window.pcoCall=(kind,arg)=>post('/api/pco',{kind,arg:arg||''});
@@ -163,6 +163,7 @@ end tell`
 func main() {
 	cfgDir = filepath.Join(home(), "Library", "Application Support", "LetraProPresenter")
 
+	renameOldBundle()
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return // already running

@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// appBundle: .../Letra ProPresenter.app (the server runs from Contents/Resources)
+// appBundle: .../lyrics2pro.app (the server runs from Contents/Resources)
 func appBundle() (string, error) {
 	exe, err := os.Executable()
 	if err != nil {
@@ -17,7 +17,7 @@ func appBundle() (string, error) {
 	exe, _ = filepath.EvalSymlinks(exe)
 	app := filepath.Dir(filepath.Dir(filepath.Dir(exe)))
 	if !strings.HasSuffix(app, ".app") {
-		return "", errors.New("o app não está instalado como Letra ProPresenter.app")
+		return "", errors.New("o app não está instalado como lyrics2pro.app")
 	}
 	return app, nil
 }
@@ -57,26 +57,49 @@ func installUpdateMac() (string, error) {
 		return "", errors.New("não consegui abrir o .dmg: " + strings.TrimSpace(string(out)))
 	}
 	defer exec.Command("hdiutil", "detach", "-force", mnt).Run()
-	src := filepath.Join(mnt, "Letra ProPresenter.app")
-	if _, err := os.Stat(src); err != nil {
-		return "", errors.New("o .dmg não tem o Letra ProPresenter.app")
+	apps, _ := filepath.Glob(filepath.Join(mnt, "*.app"))
+	if len(apps) == 0 {
+		return "", errors.New("o .dmg não tem o app")
 	}
-	newApp, oldApp := app+".new", app+".old"
+	src := apps[0]
+	// install under the new app's name (e.g. "Letra ProPresenter.app" -> "lyrics2pro.app")
+	oldPath := app
+	app = filepath.Join(filepath.Dir(app), filepath.Base(src))
+	newApp, oldApp := app+".new", oldPath+".old"
 	os.RemoveAll(newApp)
 	os.RemoveAll(oldApp)
 	if out, err := exec.Command("ditto", src, newApp).CombinedOutput(); err != nil {
 		os.RemoveAll(newApp)
 		return "", errors.New("não consegui copiar o app novo (a pasta Aplicativos está protegida?): " + strings.TrimSpace(string(out)))
 	}
-	if err := os.Rename(app, oldApp); err != nil {
+	if err := os.Rename(oldPath, oldApp); err != nil {
 		os.RemoveAll(newApp)
 		return "", errors.New("não consegui substituir o app: " + err.Error())
 	}
+	if oldPath != app {
+		os.RemoveAll(app) // a stale copy with the new name
+	}
 	if err := os.Rename(newApp, app); err != nil {
-		os.Rename(oldApp, app)
+		os.Rename(oldApp, oldPath)
 		return "", err
 	}
 	os.RemoveAll(oldApp)
 	exec.Command("xattr", "-dr", "com.apple.quarantine", app).Run()
 	return filepath.Join(app, "Contents", "Resources", "letrapro-server"), nil
+}
+
+// renameOldBundle: installs made before the rename are called "Letra ProPresenter.app";
+// rename to "lyrics2pro.app" on first start (the running server is not affected).
+func renameOldBundle() {
+	app, err := appBundle()
+	if err != nil || filepath.Base(app) != "Letra ProPresenter.app" {
+		return
+	}
+	dst := filepath.Join(filepath.Dir(app), "lyrics2pro.app")
+	if _, err := os.Stat(dst); err == nil {
+		return
+	}
+	if os.Rename(app, dst) == nil {
+		exec.Command("touch", dst).Run() // refresh Finder / Launchpad
+	}
 }

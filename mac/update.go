@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const AppVersion = "1.2.0"
+const AppVersion = "1.3.0"
 const repoRaw = "https://raw.githubusercontent.com/costaluiz/lyrics2pro/main/"
 
 type relInfo struct {
@@ -55,7 +55,7 @@ func newerThan(a, b string) bool {
 }
 
 // platform: "win" or "mac". Reads latest.json from the repo:
-// {"version":"1.2.0","notes":"...","win":"dist/Letra-ProPresenter-win.zip","mac":"dist/Letra-ProPresenter-dmg.zip"}
+// {"version":"1.3.0","notes":"...","win":"dist/lyrics2pro-win.zip","mac-app":"dist/lyrics2pro-mac.zip"}
 func checkUpdate(platform string) (relInfo, error) {
 	info := relInfo{Current: AppVersion}
 	c := &http.Client{Timeout: 20 * time.Second}
@@ -79,7 +79,11 @@ func checkUpdate(platform string) (relInfo, error) {
 	}
 	info.Latest = strings.TrimPrefix(m["version"], "v")
 	info.Notes = m["notes"]
-	if p := m[platform]; p != "" {
+	p := m[platform+"-app"] // newer key (renamed app), falls back to the old one
+	if p == "" {
+		p = m[platform]
+	}
+	if p != "" {
 		info.Asset = p[strings.LastIndex(p, "/")+1:]
 		if strings.HasPrefix(p, "https://") {
 			info.URL = p

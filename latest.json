@@ -1,6 +1,7 @@
 {
-  "version": "1.2.0",
-  "notes": "Novo: exportar para EasyWorship (.txt) e OpenLP/FreeShow (OpenLyrics .xml)",
-  "win": "dist/Letra-ProPresenter-win.zip",
-  "mac": "dist/Letra-ProPresenter-dmg.zip"
+  "version": "1.3.0",
+  "notes": "Novo nome: lyrics2pro, com ícone novo",
+  "win": "dist/lyrics2pro-win.zip",
+  "mac": "dist/Letra-ProPresenter-dmg.zip",
+  "mac-app": "dist/lyrics2pro-mac.zip"
 }

@@ -140,6 +140,13 @@ func main() {
 
 	if exe, err := os.Executable(); err == nil {
 		os.Remove(exe + ".old") // left over from the last update
+		// versions before the rename were called Letra-ProPresenter.exe
+		if strings.EqualFold(filepath.Base(exe), "Letra-ProPresenter.exe") {
+			dst := filepath.Join(filepath.Dir(exe), "lyrics2pro.exe")
+			if _, err := os.Stat(dst); err != nil {
+				os.Rename(exe, dst)
+			}
+		}
 	}
 	cfg, _ := os.UserConfigDir()
 	cfgDir = filepath.Join(cfg, "LetraProPresenter")
@@ -147,7 +154,7 @@ func main() {
 		AutoFocus: true,
 		DataPath:  filepath.Join(cfg, "LetraProPresenter"),
 		WindowOptions: webview2.WindowOptions{
-			Title:  "Letra → ProPresenter",
+			Title:  "lyrics2pro",
 			Width:  560,
 			Height: 900,
 			IconId: 1,

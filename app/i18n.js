@@ -4,7 +4,7 @@
 (function () {
   const D = {
     // header / tabs
-    'Cole a letra e gere o arquivo .pro': ['Paste the lyrics and create the .pro file', 'Pega la letra y genera el archivo .pro'],
+    'Cole a letra e gere o .pro e outros arquivos': ['Paste the lyrics and create the .pro and other files', 'Pega la letra y genera el .pro y otros archivos'],
     '🎵 Letra': ['🎵 Lyrics', '🎵 Letra'],
     '🖼 Imagens': ['🖼 Images', '🖼 Imágenes'],
     'Título da música': ['Song title', 'Título de la canción'],
@@ -135,7 +135,7 @@
     'Entre em': ['Go to', 'Entra a'],
     'com sua conta.': ['and sign in.', 'con tu cuenta.'],
     'Clique em': ['Click', 'Haz clic en'],
-    '(qualquer descrição, ex.: “Letra ProPresenter”).': ['(any description, e.g. “Letra ProPresenter”).', '(cualquier descripción, ej.: “Letra ProPresenter”).'],
+    '(qualquer descrição, ex.: “lyrics2pro”).': ['(any description, e.g. “lyrics2pro”).', '(cualquier descripción, ej.: “lyrics2pro”).'],
     'Copie o': ['Copy the', 'Copia el'],
     'e o': ['and the', 'y el'],
     'e cole aqui.': ['and paste them here.', 'y pégalos aquí.'],

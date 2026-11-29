@@ -1,6 +1,8 @@
-# Letra → ProPresenter (lyrics2pro)
+<img src="docs/icon.png" width="96" align="right">
 
-Turns song lyrics, PDFs, images or PowerPoint into ProPresenter 7 files (`.pro` / `.probundle`).
+# lyrics2pro
+
+Turns song lyrics, PDFs, images or PowerPoint into ProPresenter 7 files (`.pro` / `.probundle`), plus EasyWorship and OpenLP/FreeShow files.
 Web, Windows and Mac versions. Interface in Portuguese, English and Spanish.
 
 ## Screenshots
@@ -18,13 +20,13 @@ export to **EasyWorship** (`.txt`, also Proclaim/MediaShout) and **OpenLP / Free
 Web version (phone): https://claude.ai/artifact/Y8dv5oZAh8TZxGrT2uqLG3
 
 ## Download
-- Windows: [dist/Letra-ProPresenter-win.zip](dist/Letra-ProPresenter-win.zip) → unzip and run `Letra-ProPresenter.exe`
-- Mac (Intel): [dist/Letra-ProPresenter-dmg.zip](dist/Letra-ProPresenter-dmg.zip) → unzip, open the `.dmg`, drag the app to Applications
+- Windows: [dist/lyrics2pro-win.zip](dist/lyrics2pro-win.zip) → unzip and run `lyrics2pro.exe`
+- Mac (Intel): [dist/lyrics2pro-mac.zip](dist/lyrics2pro-mac.zip) → unzip, open the `.dmg`, drag `lyrics2pro` to Applications
 
 The desktop apps read `latest.json` when they open and offer a one-click update.
 
 ## Publishing an update
-Bump `AppVersion` in `win/update.go` and `mac/update.go`, build, replace the zips in `dist/`
+Bump `AppVersion` in `win/update.go` and `mac/update.go`, build, replace the zips in `dist/` (`Letra-ProPresenter-*.zip` stay for installs made before the rename)
 and set the same version in `latest.json`.
 
 Note: the ProPresenter slide templates used by the build (`tools/tpl*.json`) are not stored here.

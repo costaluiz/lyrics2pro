@@ -528,7 +528,7 @@ function buildOpenLyrics({ title, author, ...o }) {
   }
   const now = new Date().toISOString().replace(/\.\d+Z$/, '');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<song xmlns="http://openlyrics.info/namespace/2009/song" version="0.8" createdIn="Letra ProPresenter" modifiedIn="Letra ProPresenter" modifiedDate="${now}">
+<song xmlns="http://openlyrics.info/namespace/2009/song" version="0.8" createdIn="lyrics2pro" modifiedIn="lyrics2pro" modifiedDate="${now}">
   <properties>
     <titles><title>${x(title)}</title></titles>${author ? `
     <authors><author>${x(author)}</author></authors>` : ''}
