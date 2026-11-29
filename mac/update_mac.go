@@ -23,7 +23,7 @@ func appBundle() (string, error) {
 }
 
 func installUpdateMac() (string, error) {
-	info, err := checkUpdate("-dmg.zip", ".dmg")
+	info, err := checkUpdate("mac")
 	if err != nil {
 		return "", err
 	}

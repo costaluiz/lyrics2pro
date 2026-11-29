@@ -1,9 +1,6 @@
 package main
 
-// Auto-update from the public GitHub releases of costaluiz/lyrics2pro.
-// A release is found by its tag (v1.2.0) and its assets:
-//   Windows: Letra-ProPresenter-win.zip (with the .exe inside) or Letra-ProPresenter.exe
-//   Mac:     Letra-ProPresenter-dmg.zip (with the .dmg inside) or Letra-ProPresenter.dmg
+// Auto-update from the public GitHub repo costaluiz/lyrics2pro (latest.json + dist/*.zip).
 
 import (
 	"archive/zip"
@@ -19,7 +16,7 @@ import (
 )
 
 const AppVersion = "1.1.0"
-const releasesAPI = "https://api.github.com/repos/costaluiz/lyrics2pro/releases/latest"
+const repoRaw = "https://raw.githubusercontent.com/costaluiz/lyrics2pro/main/"
 
 type relInfo struct {
 	Current string `json:"current"`
@@ -57,47 +54,37 @@ func newerThan(a, b string) bool {
 	return false
 }
 
-// suffixes: asset name endings accepted for this platform, in order of preference
-func checkUpdate(suffixes ...string) (relInfo, error) {
+// platform: "win" or "mac". Reads latest.json from the repo:
+// {"version":"1.2.0","notes":"...","win":"dist/Letra-ProPresenter-win.zip","mac":"dist/Letra-ProPresenter-dmg.zip"}
+func checkUpdate(platform string) (relInfo, error) {
 	info := relInfo{Current: AppVersion}
 	c := &http.Client{Timeout: 20 * time.Second}
-	req, _ := http.NewRequest("GET", releasesAPI, nil)
-	req.Header.Set("Accept", "application/vnd.github+json")
+	req, _ := http.NewRequest("GET", repoRaw+"latest.json?t="+strconv.FormatInt(time.Now().Unix(), 10), nil)
 	req.Header.Set("User-Agent", "LetraProPresenter/"+AppVersion)
+	req.Header.Set("Cache-Control", "no-cache")
 	resp, err := c.Do(req)
 	if err != nil {
 		return info, errors.New("sem conexão com o GitHub")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == 404 {
-		return info, nil // no release yet
+		return info, nil
 	}
 	if resp.StatusCode != 200 {
 		return info, fmt.Errorf("GitHub respondeu %d", resp.StatusCode)
 	}
-	var rel struct {
-		Tag    string `json:"tag_name"`
-		Body   string `json:"body"`
-		Draft  bool   `json:"draft"`
-		Assets []struct {
-			Name string `json:"name"`
-			URL  string `json:"browser_download_url"`
-		} `json:"assets"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&rel); err != nil {
+	var m map[string]string
+	if err := json.NewDecoder(resp.Body).Decode(&m); err != nil {
 		return info, err
 	}
-	info.Latest = strings.TrimPrefix(rel.Tag, "v")
-	info.Notes = rel.Body
-	for _, s := range suffixes {
-		for _, a := range rel.Assets {
-			if strings.HasSuffix(strings.ToLower(a.Name), strings.ToLower(s)) {
-				info.URL, info.Asset = a.URL, a.Name
-				break
-			}
-		}
-		if info.URL != "" {
-			break
+	info.Latest = strings.TrimPrefix(m["version"], "v")
+	info.Notes = m["notes"]
+	if p := m[platform]; p != "" {
+		info.Asset = p[strings.LastIndex(p, "/")+1:]
+		if strings.HasPrefix(p, "https://") {
+			info.URL = p
+		} else {
+			info.URL = repoRaw + strings.TrimPrefix(p, "/")
 		}
 	}
 	info.Newer = info.URL != "" && newerThan(info.Latest, AppVersion)

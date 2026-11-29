@@ -7,7 +7,7 @@ import (
 )
 
 func installUpdateWin() error {
-	info, err := checkUpdate("-win.zip", ".exe")
+	info, err := checkUpdate("win")
 	if err != nil {
 		return err
 	}

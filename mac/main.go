@@ -259,7 +259,7 @@ func main() {
 		var req struct{ Kind string }
 		json.NewDecoder(r.Body).Decode(&req)
 		if req.Kind != "install" {
-			info, err := checkUpdate("-dmg.zip", ".dmg")
+			info, err := checkUpdate("mac")
 			if err != nil {
 				http.Error(w, err.Error(), 500)
 				return

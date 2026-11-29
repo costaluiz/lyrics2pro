@@ -237,7 +237,7 @@ func main() {
 				res = "ok"
 			} else {
 				var info relInfo
-				info, err = checkUpdate("-win.zip", ".exe")
+				info, err = checkUpdate("win")
 				b, _ := json.Marshal(info)
 				res = string(b)
 			}
