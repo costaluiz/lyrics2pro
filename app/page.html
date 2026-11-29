@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letra → ProPresenter</title>
+<style>
+  :root { --bg:#0e0f13; --panel:#171920; --line:#272a35; --text:#eef0f6; --mute:#8b90a0; --accent:#f2b705; --accent2:#ffcf3a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 110px) calc(env(safe-area-inset-left) + 14px); max-width: 720px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .logo { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), #e8590c); display: grid; place-items: center; font-weight: 800; color: #111; font-size: 15px; }
+  h1 { font-size: 19px; margin: 0; letter-spacing: -.2px; }
+  h1 small { display: block; font-size: 12px; color: var(--mute); font-weight: 400; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  label.f { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--mute); margin: 0 0 6px; }
+  input[type=text], textarea { width: 100%; background: #0b0c10; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit; outline: none; }
+  input[type=text]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 260px; resize: vertical; line-height: 1.5; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .mt { margin-top: 12px; }
+  .hint { font-size: 12.5px; color: var(--mute); margin-top: 8px; }
+  .hint code { background: #0b0c10; border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; color: var(--accent2); font-size: 12px; }
+  .seg { display: flex; background: #0b0c10; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { flex: 1; border: 0; background: transparent; color: var(--mute); font-size: 15px; padding: 8px 0; border-radius: 7px; font-weight: 600; }
+  .seg button.on { background: var(--accent); color: #111; }
+  .opt { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+  .opt:first-of-type { border-top: 0; }
+  .opt span { font-size: 15px; }
+  input[type=range] { width: 52%; accent-color: var(--accent); }
+  input[type=color] { width: 44px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: none; padding: 2px; }
+  .sw { position: relative; width: 50px; height: 30px; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw i { position: absolute; inset: 0; background: #333745; border-radius: 30px; transition: .2s; }
+  .sw i::after { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .sw input:checked + i { background: var(--accent); }
+  .sw input:checked + i::after { transform: translateX(20px); }
+  .ph { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .ph b { font-size: 15px; }
+  .ph small { color: var(--mute); }
+  .grp { margin-top: 10px; }
+  .gname { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .gname i { width: 10px; height: 10px; border-radius: 3px; }
+  .slides { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sl { cursor: pointer; aspect-ratio: 16/9; background: #000; border-radius: 6px; border: 2px solid; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 6px; overflow: hidden; position: relative; }
+  .sl p { margin: 0; line-height: 1.15; word-break: break-word; }
+  .sl:active { opacity: .7; }
+  .sl em { position: absolute; left: 4px; bottom: 2px; font-size: 9px; color: #777; font-style: normal; }
+  .gname select { background: #0b0c10; color: var(--text); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-weight: 700; padding: 5px 8px; font-family: inherit; }
+  .part + .part { margin-top: 6px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; background: #2a2410; color: var(--accent2); border: 1px solid #4a3d10; margin-bottom: 8px; }
+  .reset { background: none; border: 0; color: var(--accent2); font-size: 13px; padding: 0; margin-left: 8px; text-decoration: underline; }
+  #gmenu { position: fixed; z-index: 50; display: none; background: #1f2129; border: 1px solid #3a3d4a; border-radius: 10px; padding: 6px; min-width: 190px; max-height: 70vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  #gmenu.show { display: block; }
+  #gmenu .mi { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+  #gmenu .mi:hover, #gmenu .mi:active { background: var(--accent); color: #111; }
+  #gmenu .mi i { width: 13px; height: 13px; border-radius: 3px; flex: 0 0 auto; }
+  #gmenu .sep { height: 1px; background: #3a3d4a; margin: 5px 4px; }
+  #gmenu .ttl { font-size: 11px; color: var(--mute); padding: 4px 10px 6px; text-transform: uppercase; letter-spacing: .5px; }
+  #gmenu input { width: 100%; background: #0b0c10; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 14px; margin: 2px 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tabs button { flex: 1; border: 1px solid var(--line); background: var(--panel); color: var(--mute); border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 700; }
+  .tabs button.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  .imgs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+  .imgs .it { position: relative; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+  .imgs canvas { width: 100%; display: block; aspect-ratio: 16/9; }
+  .imgs .n { position: absolute; left: 6px; top: 5px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .imgs .ctl { position: absolute; right: 4px; top: 4px; display: flex; gap: 4px; }
+  .imgs .ctl button { border: 0; background: rgba(0,0,0,.7); color: #fff; width: 28px; height: 28px; border-radius: 6px; font-size: 14px; }
+  .imgs .nm { font-size: 11px; color: var(--mute); padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--panel); }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; color: var(--mute); font-size: 14px; }
+  .drop.over { border-color: var(--accent); color: var(--text); }
+  .pl { display: block; width: 100%; text-align: left; background: #0b0c10; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 11px 12px; margin: 6px 0; font-size: 15px; cursor: pointer; }
+  .pl:hover { border-color: var(--accent); }
+  .pl small { display: block; color: var(--mute); font-size: 12px; margin-top: 2px; }
+  .pback { background: none; border: 0; color: var(--accent2); font-size: 14px; padding: 0; margin-bottom: 6px; cursor: pointer; }
+  .arr { font-size: 12.5px; color: var(--mute); margin-top: 10px; }
+  .empty { color: var(--mute); font-size: 14px; text-align: center; padding: 18px 0; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px); background: linear-gradient(transparent, var(--bg) 30%); }
+  .bar div { max-width: 692px; margin: 0 auto; display: flex; gap: 8px; }
+  .btn { flex: 1; border: 0; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; background: var(--accent); color: #111; }
+  .btn:disabled { opacity: .45; }
+  .btn.ghost { flex: 0 0 auto; background: #262934; color: var(--text); padding: 15px 16px; }
+  #msg { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); transform: translateX(-50%); background: #262934; border: 1px solid var(--line); padding: 10px 14px; border-radius: 10px; font-size: 14px; max-width: 90vw; opacity: 0; transition: .25s; pointer-events: none; }
+  #msg.show { opacity: 1; }
+  #fallback { display: none; margin-top: 10px; text-align: center; }
+  #fallback a { color: var(--accent2); font-weight: 700; }
+  .confirm { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .confirm.show { display: flex; }
+  .confirm .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; max-width: 340px; width: 100%; }
+  .confirm .box p { margin: 0 0 14px; }
+  .updbar { display: flex; align-items: center; gap: 8px; background: #1d3a24; border: 1px solid #2f6b3d; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
+  .updbar span { flex: 1; }
+  .updbar button { background: #3fae5a; color: #fff; border: 0; border-radius: 8px; padding: 7px 11px; font-weight: 600; cursor: pointer; }
+  .updbar #updX { background: transparent; color: inherit; padding: 4px 6px; }
+  .langsw { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+  .langsw button { background: transparent; color: inherit; border: 0; padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer; opacity: .6; }
+  .langsw button.on { background: var(--line); opacity: 1; }
+</style>
+<script>/*I18N*/</script>
+</head>
+<body>
+<header>
+  <div class="logo">Pro</div>
+  <h1>Letra → ProPresenter<small>Cole a letra e gere o arquivo .pro</small></h1>
+  <div id="langSw" class="langsw"><button data-v="pt">PT</button><button data-v="en">EN</button><button data-v="es">ES</button></div>
+</header>
+
+<div id="updBar" class="updbar" style="display:none"><span id="updMsg"></span><button id="updGo">Atualizar agora</button><button id="updX" title="Fechar">✕</button></div>
+<div class="tabs" id="tabs"><button data-v="lyrics" class="on">🎵 Letra</button><button data-v="images">🖼 Imagens</button></div>
+
+<div class="card">
+  <label class="f" for="title" id="titleLbl">Título da música</label>
+  <input type="text" id="title" placeholder="Ex.: Nome da Música" autocomplete="off">
+  <div class="lyr-only">
+  <label class="f mt" for="author">Autor / Artista (opcional)</label>
+  <input type="text" id="author" placeholder="Ex.: Ministério..." autocomplete="off">
+  </div>
+</div>
+
+<div class="card img-only" id="imgCard" style="display:none">
+  <div class="row" style="align-items:center">
+    <label class="f" style="margin:0">Imagens (cada uma vira um slide 16:9)</label>
+    <label class="btn ghost" id="imgAdd" for="imgFile2" style="flex:0 0 auto;padding:8px 12px;font-size:14px;cursor:pointer;text-align:center">➕ Fotos/Imagens</label>
+    <button class="btn ghost" id="imgPdf" style="flex:0 0 auto;padding:8px 12px;font-size:14px">📄 PDF</button>
+    <button class="btn ghost" id="pptAdd" style="flex:0 0 auto;padding:8px 12px;font-size:14px">📊 PowerPoint</button>
+    <input type="file" id="imgFile" accept="image/*" multiple style="display:none">
+    <input type="file" id="imgPdfFile" accept="application/pdf,.pdf" multiple style="display:none">
+    <input type="file" id="pptFile" accept=".pptx,.ppt,.key,.odp,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint" style="display:none">
+  </div>
+  <label class="f" style="margin-top:14px">Ajuste para 16:9</label>
+  <div class="seg" id="fit">
+    <button data-v="stretch" class="on">Esticar (stretch)</button><button data-v="blur">Encaixar + desfocado</button><button data-v="black">Encaixar + preto</button><button data-v="fill">Cortar</button>
+  </div>
+  <div class="hint" style="margin-top:12px">Ou escolha por aqui (pode repetir: cada escolha <b>adiciona</b> à lista):</div>
+  <input type="file" id="imgFile2" accept="image/*,application/pdf" multiple style="width:100%;margin-top:6px;color:var(--mute);font-size:14px">
+  <div class="hint" id="imgStatus" style="color:var(--accent2)"></div>
+  <div class="drop mt" id="drop">Arraste imagens ou PDFs aqui, ou toque em ➕ Adicionar.<br>A 1ª imagem vira o Slide 1, a 2ª o Slide 2… Cada página de PDF e cada slide de PowerPoint vira um slide.</div>
+  <div class="imgs" id="imgList"></div>
+  <div class="hint">Use ▲ ▼ para mudar a ordem e ✕ para remover. O arquivo gerado é um pacote <b>.probundle</b> (o .pro junto com as imagens): no ProPresenter, use File → Import → File… ou dê dois cliques nele.</div>
+</div>
+
+<div class="card lyr-only">
+  <div class="row" style="align-items:center;margin-bottom:6px">
+    <label class="f" for="lyrics" style="margin:0">Letra</label>
+    <button class="btn ghost" id="grpBtn" style="flex:0 0 auto;padding:8px 12px;font-size:14px">🏷 Grupo</button>
+    <button class="btn ghost" id="pdfBtn" style="flex:0 0 auto;padding:8px 12px;font-size:14px">📄 Importar PDF</button>
+    <button class="btn ghost" id="pcoBtn" style="flex:0 0 auto;padding:8px 12px;font-size:14px;display:none">🗓 Planning Center</button>
+    <input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none">
+  </div>
+  <textarea id="lyrics" spellcheck="true" lang="pt-BR" placeholder="[Verso 1]
+Primeira linha da estrofe
+Segunda linha da estrofe
+
+[Refrão]
+Linha do refrão
+Outra linha do refrão
+
+[Verso 2]
+...
+
+[Refrão]"></textarea>
+  <div class="row mt" style="align-items:center">
+    <span style="flex:0 0 auto;font-size:13px;color:var(--mute)">Corretor</span>
+    <div class="seg" id="spell" style="flex:1">
+      <button data-v="pt-BR" class="on">PT-BR</button><button data-v="en-US">EN</button><button data-v="auto">Auto</button><button data-v="off">Off</button>
+    </div>
+  </div>
+  <div class="opt" style="border-top:0;padding:10px 0 0"><span style="font-size:14px">Remover cifras (acordes) automaticamente</span><label class="sw"><input type="checkbox" id="noChords" checked><i></i></label></div>
+  <div class="hint">
+    <b style="color:var(--text)">PDF:</b> baixe o PDF "Lyrics" da música no Planning Center e toque em Importar PDF. Nos apps de Mac e Windows, o botão 🗓 Planning Center busca direto do culto.<br>
+    <b style="color:var(--text)">Automático:</b> cole a letra inteira, com uma linha em branco entre as estrofes. O app acha o refrão (a parte que se repete), versos, pré-refrão, ponte e final. Corrija qualquer parte na pré-visualização.<br>
+    <b style="color:var(--text)">Grupos:</b> clique com o botão direito numa estrofe (ou num slide) e escolha Verse 1, Chorus, Bridge… No celular, coloque o cursor na estrofe e toque em 🏷 Grupo.<br>
+    <b style="color:var(--text)">Quebra de slide:</b> uma linha com <code>---</code> força um slide novo sem criar outra parte.<br>
+    <b style="color:var(--text)">Manual (opcional):</b> use <code>[Verso 1]</code>, <code>[Refrão]</code>… e a linha em branco vira novo slide.
+  </div>
+</div>
+
+<div class="card lyr-only">
+  <label class="f">Linhas por slide</label>
+  <div class="seg" id="lps">
+    <button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button>
+  </div>
+  <label class="f mt">Linha em branco</label>
+  <div class="seg" id="blank">
+    <button data-v="part" class="on">Nova parte</button><button data-v="slide">Novo slide</button>
+  </div>
+  <div class="hint" id="blankHint"></div>
+  <div class="mt">
+    <div class="opt"><span>Tamanho da fonte</span><input type="range" id="size" min="30" max="110" step="2" value="50"></div>
+    <div class="opt"><span>Cor do texto</span><input type="color" id="color" value="#f8f8ff"></div>
+    <div class="opt"><span>Negrito</span><label class="sw"><input type="checkbox" id="bold" checked><i></i></label></div>
+    <div class="opt"><span>MAIÚSCULAS</span><label class="sw"><input type="checkbox" id="upper"><i></i></label></div>
+  </div>
+</div>
+
+<div class="card" id="folderCard" style="display:none">
+  <label class="f">Pasta para salvar</label>
+  <div class="row" style="align-items:center">
+    <div id="folderPath" style="flex:1;font-size:14px;word-break:break-all;color:var(--text)"></div>
+    <button class="btn ghost" id="pickFolder" style="flex:0 0 auto;padding:10px 14px;font-size:14px">Escolher…</button>
+  </div>
+  <div class="hint">Os arquivos .pro são salvos aqui. O app lembra a pasta escolhida.</div>
+</div>
+
+<div class="card lyr-only">
+  <div class="ph"><b>Pré-visualização</b><small id="count"></small></div>
+  <div id="mode"></div>
+  <div class="hint" id="tapHint" style="display:none;margin:0 0 4px">Toque num slide para editar ou excluir.</div>
+  <div id="preview"><div class="empty">Cole uma letra para ver os slides</div></div>
+  <div class="arr" id="arr"></div>
+</div>
+<div id="fallback"><a id="dl" href="#">Toque aqui para baixar o .pro</a></div>
+<div id="pcoUpWrap" style="display:none;margin-top:10px;text-align:center"><button class="btn" id="pcoUp" style="width:100%">⬆ Enviar o .pro para o Planning Center</button><div class="hint" id="pcoUpHint"></div></div>
+
+<div class="bar"><div>
+  <button class="btn ghost" id="clear" aria-label="Limpar">Limpar</button>
+  <button class="btn" id="go" disabled>Gerar arquivo .pro</button>
+</div></div>
+<div id="msg"></div>
+<div id="gmenu"></div>
+<div class="confirm" id="pco"><div class="box" style="max-width:560px;max-height:86vh;overflow:auto">
+  <div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:17px">🗓 Planning Center</b><button class="btn ghost" id="pcoClose" style="flex:0 0 auto;padding:8px 14px;font-size:14px">Fechar</button></div>
+  <div id="pcoBody"></div>
+</div></div>
+<div class="confirm" id="ed"><div class="box">
+  <p style="margin-bottom:8px"><b>Editar slide</b> <small id="edInfo" style="color:var(--mute)"></small></p>
+  <textarea id="edText" spellcheck="true" lang="pt-BR" style="min-height:120px;margin-bottom:8px"></textarea>
+  <button class="btn ghost" id="edSplit" style="width:100%;margin-bottom:6px">✂️ Dividir aqui</button>
+  <div class="hint" style="margin:0 0 12px">Coloque o cursor onde o novo slide deve começar e toque em Dividir aqui. Uma linha em branco também divide.</div>
+  <div class="row"><button class="btn ghost" id="edDel" style="color:#ff6b6b">Excluir</button><button class="btn ghost" id="edNo">Cancelar</button><button class="btn" id="edYes">Salvar</button></div>
+</div></div>
+<div class="confirm" id="cf"><div class="box"><p>Apagar título e letra?</p><div class="row"><button class="btn ghost" id="cfNo">Cancelar</button><button class="btn" id="cfYes">Apagar</button></div></div></div>
+
+<script>/*PDFWORKER*/</script>
+<script>/*PDFJS*/</script>
+<script>
+/*CORE*/
+/*PDFIMPORT*/
+</script>
+<script>
+const $ = id => document.getElementById(id);
+let lps = 2;
+let overrides = {};
+let spellLang = 'pt-BR';
+let blankMode = 'part';
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+function opts() {
+  return { title: $('title').value.trim() || 'Sem título', author: $('author').value.trim(), text: $('lyrics').value,
+    linesPerSlide: lps, overrides, blankSlides: blankMode === 'slide', size: +$('size').value, color: $('color').value, bold: $('bold').checked, upper: $('upper').checked };
+}
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function css(c) { return `rgb(${c.map(x => Math.round(x * 255)).join(',')})`; }
+
+const TYPE_OPTS = [['verse','Verso'],['pre','Pré-Refrão'],['chorus','Refrão'],['bridge','Ponte'],['intro','Intro'],['tag','Final'],['merge','↑ Unir ao anterior']];
+function typeSelect(part) {
+  return `<select data-key="${esc(part.key)}">${TYPE_OPTS.map(([v, l]) => `<option value="${v}"${v === part.type ? ' selected' : ''}>${l}${v === part.autoType && v !== part.type ? ' (auto)' : ''}</option>`).join('')}</select>`;
+}
+let slideList = [];
+function slideHTML(s, c, o, k) {
+  slideList[k] = s;
+  return `<div class="sl" data-k="${k}" style="border-color:${c}"><p style="color:${o.color};font-weight:${o.bold ? 700 : 400};font-size:min(${(o.size / 50) * 2.6}vw,${(o.size / 50) * 18}px)">${s.map(esc).join('<br>')}</p><em>${k}</em></div>`;
+}
+function render() {
+  if (typeof appMode !== 'undefined' && appMode === 'images') return;
+  const o = opts();
+  let text = o.upper ? o.text.toLocaleUpperCase('pt-BR') : o.text;
+  if (blankMode === 'slide') text = prepBlankLines(text);
+  const { groups, order, auto } = parseLyrics(text, blankMode === 'slide' ? 99 : lps, overrides);
+  $('go').disabled = !groups.length;
+  if (!groups.length) { $('preview').innerHTML = '<div class="empty">Cole uma letra para ver os slides</div>'; $('count').textContent = ''; $('arr').textContent = ''; $('mode').innerHTML = ''; return; }
+  const n = groups.reduce((a, g) => a + g.slides.length, 0);
+  $('count').textContent = `${groups.length} grupo${groups.length > 1 ? 's' : ''} · ${n} slide${n > 1 ? 's' : ''}`;
+  const hasOv = Object.keys(overrides).length > 0;
+  $('mode').innerHTML = auto ? `<span class="badge">✨ Divisão automática</span>${hasOv ? '<button class="reset" id="reset">desfazer ajustes</button>' : ''}` : '<span class="badge">✍️ Títulos manuais</span>';
+  let k = 0; slideList = [];
+  $('tapHint').style.display = 'block';
+  $('preview').innerHTML = groups.map(g => {
+    const c = css(groupColor(g.name));
+    if (!auto) return `<div class="grp"><div class="gname"><i style="background:${c}"></i>${esc(g.name)}</div><div class="slides">${g.slides.map(s => slideHTML(s, c, o, ++k)).join('')}</div></div>`;
+    return `<div class="grp">${g.parts.map((part, pi) => `<div class="part"><div class="gname"><i style="background:${c}"></i>${pi === 0 ? `<span>${esc(g.name)}</span>` : ''}${typeSelect(part)}</div><div class="slides">${part.slides.map(s => slideHTML(s, c, o, ++k)).join('')}</div></div>`).join('')}</div>`;
+  }).join('');
+  $('arr').textContent = order.length !== groups.length ? 'Ordem: ' + order.map(g => g.name).join(' → ') : '';
+  // only settings are remembered; title, author and lyrics always start empty
+  store.set('lp_draft', JSON.stringify({ lps, s: o.size, c: o.color, b: o.bold, u: o.upper, sp: spellLang, bm: blankMode, nc: $('noChords').checked }));
+}
+$('preview').addEventListener('change', e => {
+  const sel = e.target.closest('select[data-key]'); if (!sel) return;
+  overrides[sel.dataset.key] = sel.value; render();
+});
+
+// ---------- group menu (right-click like ProPresenter) ----------
+const GROUP_NAMES = [
+  ['Verse 1', 'Verse 2', 'Verse 3', 'Verse 4', 'Verse 5', 'Verse 6', 'Verse 7'],
+  ['Chorus', 'Chorus 1', 'Chorus 2', 'Chorus 3'],
+  ['PreChorus', 'Bridge', 'Bridge 1', 'Bridge 2', 'Tag'],
+  ['Intro', 'Ending', 'Outro', 'Interlude', 'Vamp', 'Turnaround'],
+];
+const isHdrLine = l => HEADER_RE.test(l.trim());
+function lyricParagraphs(lines) {
+  // content blocks; in "Novo slide" mode a single blank line stays inside the block
+  const res = []; let i = 0;
+  while (i < lines.length) {
+    if (!lines[i].trim() || isHdrLine(lines[i])) { i++; continue; }
+    const start = i; let end = i, blanks = 0, j = i;
+    while (j < lines.length) {
+      const l = lines[j];
+      if (isHdrLine(l)) break;
+      if (!l.trim()) { blanks++; if (blankMode === 'part' || blanks >= 2) break; j++; continue; }
+      blanks = 0; end = j; j++;
+    }
+    res.push({ start, end }); i = j;
+  }
+  return res;
+}
+function headerAbove(lines, start) {
+  for (let k = start - 1; k >= 0; k--) {
+    if (!lines[k].trim()) continue;
+    return isHdrLine(lines[k]) ? k : -1;
+  }
+  return -1;
+}
+function autoNamesToHeaders(lines) {
+  // first manual group: give every paragraph a title from the automatic split
+  let text = lines.join('\n');
+  if (blankMode === 'slide') text = prepBlankLines(text);
+  const { groups } = parseLyrics(text, blankMode === 'slide' ? 99 : lps, overrides);
+  const firstLine = new Map();
+  for (const g of groups) for (const part of (g.parts || [{ slides: g.slides }])) if (part.slides[0]) {
+    const k = norm(part.slides[0][0]); if (!firstLine.has(k)) firstLine.set(k, g.name);
+  }
+  const paras = lyricParagraphs(lines);
+  for (let n = paras.length - 1; n >= 0; n--) {
+    const pr = paras[n];
+    const first = lines.slice(pr.start, pr.end + 1).find(l => l.trim() && !BREAK_RE.test(l.trim()));
+    const name = (first && firstLine.get(norm(first.trim().replace(TRAIL_RE, '')))) || 'Verse';
+    lines.splice(pr.start, 0, `[${name}]`);
+  }
+  return lines;
+}
+function setGroupAt(lineIdx, name) {
+  let lines = $('lyrics').value.replace(/\r/g, '').split('\n');
+  const hadHeaders = lines.some(isHdrLine);
+  if (!hadHeaders && name !== null) {
+    // remember which paragraph the cursor was in, by its first line text
+    const paras0 = lyricParagraphs(lines);
+    const pi = paras0.findIndex(pr => lineIdx <= pr.end) ; const idx = pi < 0 ? paras0.length - 1 : pi;
+    lines = autoNamesToHeaders(lines);
+    lineIdx = lyricParagraphs(lines)[idx] ? lyricParagraphs(lines)[idx].start : lineIdx;
+  }
+  const paras = lyricParagraphs(lines);
+  let pr = paras.find(p => lineIdx <= p.end);
+  if (lineIdx < lines.length && isHdrLine(lines[lineIdx] || '')) pr = paras.find(p => p.start > lineIdx) || pr;
+  if (!pr) pr = paras[paras.length - 1];
+  if (!pr) return;
+  const h = headerAbove(lines, pr.start);
+  if (name === null) { if (h >= 0) lines.splice(h, 1); }
+  else if (h >= 0) lines[h] = `[${name}]`;
+  else lines.splice(pr.start, 0, (pr.start > 0 && lines[pr.start - 1].trim() ? '\n' : '') + `[${name}]`);
+  $('lyrics').value = lines.join('\n'); overrides = {}; render();
+  toast(name === null ? 'Título removido' : `Grupo: ${name}`);
+}
+let menuLine = 0;
+function openGroupMenu(x, y, lineIdx) {
+  menuLine = lineIdx;
+  const m = $('gmenu');
+  const item = n => `<div class="mi" data-g="${esc(n)}"><i style="background:${css(groupColor(n))}"></i>${esc(n)}</div>`;
+  m.innerHTML = '<div class="ttl">Grupo desta parte</div>' + GROUP_NAMES.map(sec => sec.map(item).join('')).join('<div class="sep"></div>')
+    + '<div class="sep"></div><input id="gCustom" placeholder="Outro nome… (Enter)"><div class="mi" data-g="__none" style="color:#ff8a8a"><i style="background:transparent;border:1px solid #666"></i>Remover título</div>';
+  m.classList.add('show');
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+  m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  $('gCustom').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.value.trim()) { closeGroupMenu(); setGroupAt(menuLine, e.target.value.trim().replace(/[\[\]]/g, '')); }
+    if (e.key === 'Escape') closeGroupMenu();
+  });
+}
+function closeGroupMenu() { $('gmenu').classList.remove('show'); }
+$('gmenu').addEventListener('click', e => {
+  const it = e.target.closest('.mi'); if (!it) return;
+  closeGroupMenu(); setGroupAt(menuLine, it.dataset.g === '__none' ? null : it.dataset.g);
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('#gmenu') && !e.target.closest('#grpBtn')) closeGroupMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGroupMenu(); });
+const cursorLine = () => { const ta = $('lyrics'); return ta.value.slice(0, ta.selectionStart).split('\n').length - 1; };
+$('lyrics').addEventListener('contextmenu', e => {
+  if (!$('lyrics').value.trim()) return;
+  // let the spell-check menu show when right-clicking a selected word
+  const ta = $('lyrics'); if (ta.selectionEnd > ta.selectionStart) return;
+  e.preventDefault();
+  setTimeout(() => openGroupMenu(e.clientX, e.clientY, cursorLine()), 0);
+});
+$('grpBtn').addEventListener('click', e => {
+  if (!$('lyrics').value.trim()) { toast('Cole uma letra primeiro'); return; }
+  const r = e.target.getBoundingClientRect(); openGroupMenu(r.left, r.bottom + 4, cursorLine());
+});
+$('preview').addEventListener('contextmenu', e => {
+  const sl = e.target.closest('.sl[data-k]'); if (!sl) return;
+  const lines = slideList[+sl.dataset.k]; if (!lines) return;
+  const runs = findRuns($('lyrics').value.replace(/\r/g, '').split('\n'), lines); if (!runs.length) return;
+  e.preventDefault(); openGroupMenu(e.clientX, e.clientY, runs[0]);
+});
+
+
+// ---------- Planning Center (desktop apps only) ----------
+function wrapPco() {
+  if (typeof window.pcoStart === 'function' && typeof window.pcoCall !== 'function') {
+    const pend = {}; let nid = 1;
+    window.__pcoDone = (id, res, err) => { const q = pend[id]; delete pend[id]; if (!q) return; if (err) q.rej(new Error(err)); else q.res(res); };
+    window.pcoCall = (kind, arg) => new Promise((res, rej) => { const id = nid++; pend[id] = { res, rej }; window.pcoStart(id, kind, arg || ''); });
+  }
+}
+const PCO = {
+  get: async path => JSON.parse(await window.pcoCall('get', path)),
+  st: null, stName: '', plan: null, planName: '',
+};
+const pb = () => $('pcoBody');
+const pcoLoading = t => { pb().innerHTML = `<div class="empty">${esc(t || 'Carregando…')}</div>`; };
+const pcoErr = (e, back) => { pb().innerHTML = `${back ? `<button class="pback" id="pBack">← Voltar</button>` : ''}<div class="empty" style="color:#ff8a8a">${esc(e.message || String(e))}</div><button class="pl" id="pTok">🔑 Trocar token do Planning Center</button>`; if (back) $('pBack').onclick = back; $('pTok').onclick = pcoCreds; };
+function pcoCreds() {
+  pb().innerHTML = `
+    <p style="margin:0 0 10px">Para o app ler os cultos, crie um <b>Personal Access Token</b> no Planning Center (uma vez só):</p>
+    <ol style="margin:0 0 12px;padding-left:20px;color:var(--mute);font-size:14px;line-height:1.6">
+      <li>Entre em <b style="color:var(--text)">api.planningcenteronline.com/personal_access_tokens</b> com sua conta.</li>
+      <li>Clique em <b style="color:var(--text)">Create a new Personal Access Token</b> (qualquer descrição, ex.: “Letra ProPresenter”).</li>
+      <li>Copie o <b style="color:var(--text)">Application ID</b> e o <b style="color:var(--text)">Secret</b> e cole aqui.</li>
+    </ol>
+    <label class="f">Application ID</label><input type="text" id="pId" autocomplete="off" spellcheck="false">
+    <label class="f mt">Secret</label><input type="text" id="pSec" autocomplete="off" spellcheck="false">
+    <div class="hint">O token fica salvo só neste computador e dá ao app as mesmas permissões da sua conta.</div>
+    <button class="btn mt" id="pSave" style="width:100%">Salvar e conectar</button>`;
+  $('pSave').onclick = async () => {
+    const id = $('pId').value.trim(), secret = $('pSec').value.trim();
+    if (!id || !secret) { toast('Cole o Application ID e o Secret'); return; }
+    $('pSave').disabled = true; $('pSave').textContent = 'Conectando…';
+    try { await window.pcoCall('setcreds', JSON.stringify({ id, secret })); toast('Planning Center conectado'); pcoServiceTypes(); }
+    catch (e) { toast(e.message || String(e)); $('pSave').disabled = false; $('pSave').textContent = 'Salvar e conectar'; }
+  };
+}
+async function pcoOpen() {
+  $('pco').classList.add('show'); pcoLoading();
+  try {
+    if (await window.pcoCall('hascreds') !== '1') return pcoCreds();
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('lp_pco_st') || 'null'); } catch (e) {}
+    if (saved && saved.id) { PCO.st = saved.id; PCO.stName = saved.name; return pcoPlans(); }
+    pcoServiceTypes();
+  } catch (e) { pcoErr(e); }
+}
+async function pcoServiceTypes() {
+  pcoLoading();
+  try {
+    const r = await PCO.get('/services/v2/service_types?per_page=100&order=sequence');
+    pb().innerHTML = '<label class="f">Escolha o tipo de culto</label>' + r.data.map(s => `<button class="pl" data-id="${s.id}" data-n="${esc(s.attributes.name)}">${esc(s.attributes.name)}</button>`).join('')
+      + '<button class="pback" id="pTok2" style="margin-top:10px">🔑 Trocar token</button>';
+    pb().querySelectorAll('.pl').forEach(b => b.onclick = () => {
+      PCO.st = b.dataset.id; PCO.stName = b.dataset.n;
+      try { localStorage.setItem('lp_pco_st', JSON.stringify({ id: PCO.st, name: PCO.stName })); } catch (e) {}
+      pcoPlans();
+    });
+    $('pTok2').onclick = pcoCreds;
+  } catch (e) { pcoErr(e); }
+}
+async function pcoPlans() {
+  pcoLoading('Buscando os cultos…');
+  try {
+    const base = `/services/v2/service_types/${PCO.st}/plans`;
+    const [fut, past] = await Promise.all([
+      PCO.get(`${base}?filter=future&order=sort_date&per_page=8`),
+      PCO.get(`${base}?filter=past&order=-sort_date&per_page=3`),
+    ]);
+    const row = pl => `<button class="pl" data-id="${pl.id}" data-n="${esc(pl.attributes.dates || '')}">${esc(pl.attributes.title || pl.attributes.dates || 'Sem data')}<small>${esc(pl.attributes.title ? pl.attributes.dates || '' : '')}${pl.attributes.items_count != null ? ` · ${pl.attributes.items_count} itens` : ''}</small></button>`;
+    pb().innerHTML = `<button class="pback" id="pBack">← ${esc(PCO.stName)} (trocar tipo de culto)</button>
+      <label class="f">Próximos cultos</label>${fut.data.map(row).join('') || '<div class="empty">Nenhum culto futuro</div>'}
+      <label class="f mt">Anteriores</label>${past.data.map(row).join('')}`;
+    $('pBack').onclick = pcoServiceTypes;
+    pb().querySelectorAll('.pl').forEach(b => b.onclick = () => { PCO.plan = b.dataset.id; PCO.planName = b.dataset.n; pcoItems(); });
+  } catch (e) { pcoErr(e, pcoServiceTypes); }
+}
+async function pcoItems() {
+  pcoLoading('Buscando as músicas…');
+  try {
+    const r = await PCO.get(`/services/v2/service_types/${PCO.st}/plans/${PCO.plan}/items?include=song,arrangement&per_page=100`);
+    const inc = {}; (r.included || []).forEach(x => inc[x.type + x.id] = x);
+    const songs = r.data.filter(i => i.attributes.item_type === 'song');
+    pb().innerHTML = `<button class="pback" id="pBack">← Cultos</button><label class="f">Músicas — ${esc(PCO.planName)}</label>`
+      + (songs.map(i => {
+        const s = i.relationships.song && i.relationships.song.data, a = i.relationships.arrangement && i.relationships.arrangement.data;
+        const song = s && inc['Song' + s.id], arr = a && inc['Arrangement' + a.id];
+        return `<button class="pl" data-song="${s ? s.id : ''}" data-arr="${a ? a.id : ''}" data-t="${esc(i.attributes.title)}" data-au="${esc(song && song.attributes.author || '')}" data-an="${esc(arr ? arr.attributes.name : '')}">${esc(i.attributes.title)}<small>${esc(arr ? arr.attributes.name : '')}</small></button>`;
+      }).join('') || '<div class="empty">Nenhuma música neste culto</div>');
+    $('pBack').onclick = pcoPlans;
+    pb().querySelectorAll('.pl').forEach(b => b.onclick = () => pcoSong(b.dataset));
+  } catch (e) { pcoErr(e, pcoPlans); }
+}
+async function pcoSong(d) {
+  pcoLoading('Abrindo a música…');
+  if (!d.song) return pcoErr(new Error('Este item não está ligado a uma música da biblioteca'), pcoItems);
+  try {
+    const reqs = [d.arr ? PCO.get(`/services/v2/songs/${d.song}/arrangements/${d.arr}`) : Promise.resolve(null),
+      d.arr ? PCO.get(`/services/v2/songs/${d.song}/arrangements/${d.arr}/attachments?per_page=100`).catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+      PCO.get(`/services/v2/songs/${d.song}/attachments?per_page=100`).catch(() => ({ data: [] }))];
+    const [arr, aAtt, sAtt] = await Promise.all(reqs);
+    const lyrics = arr && arr.data && arr.data.attributes && (arr.data.attributes.lyrics || '').trim();
+    const seen = new Set();
+    const atts = [...aAtt.data, ...sAtt.data].filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
+    const isPdf = x => /pdf/i.test(x.attributes.content_type || '') || /\.pdf$/i.test(x.attributes.filename || '');
+    const pdfs = atts.filter(isPdf);
+    pb().innerHTML = `<button class="pback" id="pBack">← Músicas</button><label class="f">${esc(d.t)}</label>
+      ${lyrics ? `<button class="pl" id="pLyr">📝 Usar a letra do Planning Center<small>Texto do editor Lyrics & Chords (${lyrics.split('\n').length} linhas)</small></button>` : ''}
+      ${pdfs.map(x => `<button class="pl" data-att="${x.id}" data-fn="${esc(x.attributes.display_name || x.attributes.filename || 'arquivo.pdf')}">📄 ${esc(x.attributes.display_name || x.attributes.filename || 'PDF')}<small>PDF anexado${x.attributes.file_size ? ` · ${Math.round(x.attributes.file_size / 1024)} KB` : ''}</small></button>`).join('')}
+      ${!lyrics && !pdfs.length ? '<div class="empty">Essa música não tem letra no editor nem PDF anexado no Planning Center.</div>' : ''}`;
+    $('pBack').onclick = pcoItems;
+    if (lyrics) $('pLyr').onclick = () => pcoUseText(d, lyrics);
+    pb().querySelectorAll('.pl[data-att]').forEach(b => b.onclick = () => pcoUsePdf(d, b.dataset.att, b.dataset.fn));
+  } catch (e) { pcoErr(e, pcoItems); }
+}
+function pcoFill(d, text, how, forceStrip) {
+  setMode('lyrics');
+  pcoCtx = d.song && d.arr ? { song: d.song, arr: d.arr, t: d.t, an: d.an || '' } : null;
+  $('pcoUpWrap').style.display = 'none';
+  $('title').value = d.t || ''; $('author').value = d.au || '';
+  $('lyrics').value = text; overrides = {}; $('fallback').style.display = 'none';
+  if (forceStrip || $('noChords').checked) { const r = stripChords($('lyrics').value); $('lyrics').value = r.text; if (r.removed) how += ` · ${r.removed} linha(s) de cifra removida(s)`; }
+  render(); $('pco').classList.remove('show');
+  toast(`${d.t} — ${how}`);
+}
+function pcoUseText(d, lyrics) { pcoFill(d, lyrics.replace(/\r/g, ''), 'letra do Planning Center', true); }
+async function pcoUsePdf(d, id, fn) {
+  pcoLoading(`Baixando ${fn}…`);
+  try {
+    const b64 = await window.pcoCall('file', id);
+    const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    const r = await pdfToLyrics(u, { removeChords: $('noChords').checked });
+    if (!r.text) throw new Error('não achei texto nesse PDF (pode ser uma imagem)');
+    pcoFill(d, r.text, `PDF ${fn}` + (r.chordLines ? ` · ${r.chordLines} linhas de cifra removidas` : ''));
+  } catch (e) { pcoErr(e, () => pcoSong(d)); }
+}
+$('pcoBtn').addEventListener('click', pcoOpen);
+$('pcoClose').addEventListener('click', () => $('pco').classList.remove('show'));
+
+
+// ---------- send the saved .pro back to Planning Center ----------
+var pcoCtx = null, lastSaved = null;
+function offerPcoUpload() {
+  if (!pcoCtx || !lastSaved || typeof window.pcoCall !== 'function' || appMode !== 'lyrics') { $('pcoUpWrap').style.display = 'none'; return; }
+  $('pcoUp').disabled = false; $('pcoUp').textContent = '⬆ Enviar o .pro para o Planning Center';
+  $('pcoUpHint').textContent = `Anexa "${lastSaved.name}" aos arquivos de "${pcoCtx.t}"${pcoCtx.an ? ' (' + pcoCtx.an + ')' : ''}.`;
+  $('pcoUpWrap').style.display = 'block';
+}
+$('pcoUp').addEventListener('click', async () => {
+  if (!pcoCtx || !lastSaved) return;
+  const btn = $('pcoUp'); btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const u = lastSaved.bytes; let bin = '';
+    for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    await window.pcoCall('upload', JSON.stringify({ song: pcoCtx.song, arr: pcoCtx.arr, filename: lastSaved.name, data: btoa(bin) }));
+    btn.textContent = '✓ Enviado ao Planning Center';
+    toast(`${lastSaved.name} anexado em "${pcoCtx.t}" no Planning Center`);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '⬆ Tentar enviar de novo';
+    toast('Não consegui enviar: ' + (e && e.message || e));
+  }
+});
+
+let editing = null;
+$('preview').addEventListener('click', e => {
+  const sl = e.target.closest('.sl[data-k]'); if (!sl) return;
+  const lines = slideList[+sl.dataset.k]; if (!lines) return;
+  const src = $('lyrics').value.replace(/\r/g, '').split('\n');
+  const runs = findRuns(src, lines);
+  if (!runs.length) { toast('Não achei esse trecho na letra — edite no campo de texto'); return; }
+  editing = lines;
+  $('edText').value = src.slice(runs[0], runs[0] + lines.length).map(l => l.trim().replace(TRAIL_RE, '')).join('\n');
+  $('edInfo').textContent = runs.length > 1 ? `(aparece ${runs.length}× — muda em todas)` : '';
+  $('ed').classList.add('show');
+  setTimeout(() => $('edText').focus(), 50);
+});
+function applyEdit(newLines) {
+  if (blankMode === 'slide') newLines = newLines.map(l => l === '---' ? '' : l);
+  const r = editLyrics($('lyrics').value, editing, newLines);
+  $('lyrics').value = r.text; $('ed').classList.remove('show'); editing = null; render();
+  toast(newLines.length ? 'Slide atualizado' : 'Slide excluído');
+}
+// textarea -> lines; blank lines inside become a slide break ("---")
+function dialogLines(v) {
+  const out = [];
+  for (const raw of v.replace(/\r/g, '').split('\n')) {
+    const l = raw.trim();
+    if (!l || BREAK_RE.test(l)) { if (out.length && out[out.length - 1] !== '---') out.push('---'); }
+    else out.push(l);
+  }
+  while (out.length && out[out.length - 1] === '---') out.pop();
+  return out;
+}
+$('edYes').addEventListener('click', () => applyEdit(dialogLines($('edText').value)));
+$('edSplit').addEventListener('click', () => {
+  const ta = $('edText'), v = ta.value, i = ta.selectionStart;
+  const before = v.slice(0, i).replace(/[ \t]+$/, ''), after = v.slice(i).replace(/^[ \t]+/, '');
+  if (!before.trim() || !after.trim()) { toast('Coloque o cursor no meio do texto, onde quer dividir'); return; }
+  applyEdit(dialogLines(before + '\n\n' + after));
+});
+$('edDel').addEventListener('click', () => applyEdit([]));
+$('edNo').addEventListener('click', () => { $('ed').classList.remove('show'); editing = null; });
+$('mode').addEventListener('click', e => { if (e.target.id === 'reset') { overrides = {}; render(); } });
+
+function toast(t) { const m = $('msg'); m.textContent = t; m.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => m.classList.remove('show'), Math.max(3200, t.length * 60)); }
+function safeName(s) { return s.replace(/[\\/:*?"<>|]+/g, '').trim() || 'Musica'; }
+
+let downloads = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+
+async function saveOutput(name, ext, bytes, summary) {
+  if (typeof window.saveFile === 'function') {
+    // desktop app (Windows / Mac): save straight to the chosen folder
+    try {
+      let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      const path = await window.saveFile(name + '.' + ext, btoa(bin));
+      const a = $('dl'); a.textContent = 'Abrir pasta'; a.href = '#';
+      a.onclick = ev => { ev.preventDefault(); window.showInFolder(path); };
+      $('fallback').style.display = 'block';
+      toast(`Salvo: ${path.split(/[\\/]/).pop()} (${summary})`);
+      lastSaved = { name: path.split(/[\\/]/).pop(), bytes }; offerPcoUpload();
+    } catch (e) { toast('Erro ao salvar: ' + (e && e.message || e)); }
+    return;
+  }
+  if (downloads) {
+    try {
+      await downloads.save({ filename: name + '.zip', data: zip(name + '.' + ext, bytes) });
+      toast(`Pronto! ${summary}. Abra o .zip para tirar o .${ext}`);
+      return;
+    } catch (e) {
+      if (e && e.code === 'declined') { toast('Download cancelado'); return; }
+    }
+  }
+  // Outside Claude (or saves unavailable): direct download
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  const a = $('dl'); a.href = url; a.download = name + '.' + ext; a.textContent = 'Toque aqui para baixar o .' + ext;
+  $('fallback').style.display = 'block';
+  try { a.click(); } catch (e) {}
+  toast(summary);
+}
+
+$('go').addEventListener('click', async () => {
+  const o = opts();
+  const name = safeName(o.title);
+  if (appMode === 'images') {
+    if (!images.length) { toast('Adicione pelo menos uma imagem'); return; }
+    const btn = $('go'); btn.disabled = true; btn.textContent = 'Preparando imagens…';
+    try {
+      const out = [];
+      for (const im of images) out.push({ data: await canvasToJpeg(renderSlide(im.src, fitMode)) });
+      const bundle = buildBundle(o.title === 'Sem título' ? name : o.title, out);
+      await saveOutput(name, 'probundle', bundle, `${out.length} slide${out.length > 1 ? 's' : ''}`);
+    } catch (e) { toast('Não foi possível gerar: ' + (e && e.message || e)); }
+    btn.disabled = false; setGoLabel();
+    return;
+  }
+  let res;
+  try { res = buildPro(o); } catch (e) { toast('Não foi possível gerar: ' + e.message); return; }
+  await saveOutput(name, 'pro', res.bytes, `${res.slides} slides`);
+});
+
+// ---------- images mode ----------
+var appMode = 'lyrics', fitMode = 'stretch', images = [];
+try { const f = localStorage.getItem('lp_fit'); if (f) fitMode = f; } catch (e) {}
+function renderSlide(src, mode, W = 1920, H = 1080) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  const sw = src.width, sh = src.height;
+  const cover = Math.max(W / sw, H / sh), contain = Math.min(W / sw, H / sh);
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  if (mode === 'stretch') { x.drawImage(src, 0, 0, W, H); return c; }
+  if (mode === 'fill') { const w = sw * cover, h = sh * cover; x.drawImage(src, (W - w) / 2, (H - h) / 2, w, h); return c; }
+  if (mode === 'blur') {
+    // soft blurred background behind the image
+    const w0 = sw * cover, h0 = sh * cover;
+    let done = false;
+    if ('filter' in x) {
+      x.filter = `blur(${Math.round(W / 40)}px)`;
+      x.drawImage(src, (W - w0) / 2 - W * 0.05, (H - h0) / 2 - H * 0.05, w0 * 1.1, h0 * 1.1);
+      x.filter = 'none';
+      done = x.getImageData(W >> 1, 2, 1, 1).data[3] > 0 && x.filter === 'none';
+    }
+    if (!done) {
+      // fallback: shrink, then grow back in small smooth steps
+      let cw = 32, ch = 18, t = document.createElement('canvas'); t.width = cw; t.height = ch;
+      const k = Math.max(cw / sw, ch / sh); t.getContext('2d').drawImage(src, (cw - sw * k) / 2, (ch - sh * k) / 2, sw * k, sh * k);
+      while (cw < W / 2) {
+        const n = document.createElement('canvas'); n.width = cw * 2; n.height = ch * 2;
+        const nx = n.getContext('2d'); nx.imageSmoothingEnabled = true; nx.imageSmoothingQuality = 'high'; nx.drawImage(t, 0, 0, n.width, n.height);
+        t = n; cw *= 2; ch *= 2;
+      }
+      x.drawImage(t, 0, 0, W, H);
+    }
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, W, H);
+  }
+  const w = sw * contain, h = sh * contain; x.drawImage(src, (W - w) / 2, (H - h) / 2, w, h);
+  return c;
+}
+function canvasToJpeg(c) {
+  return new Promise((res, rej) => c.toBlob(async b => { if (!b) return rej(new Error('falha ao gerar JPEG')); res(new Uint8Array(await b.arrayBuffer())); }, 'image/jpeg', 0.9));
+}
+function setGoLabel() { $('go').textContent = appMode === 'images' ? 'Gerar pacote .probundle' : (typeof window.saveFile === 'function' ? 'Salvar arquivo .pro' : 'Gerar arquivo .pro'); }
+function setMode(m) {
+  appMode = m;
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.v === m));
+  document.querySelectorAll('.lyr-only').forEach(el => el.style.display = m === 'lyrics' ? '' : 'none');
+  document.querySelectorAll('.img-only').forEach(el => el.style.display = m === 'images' ? '' : 'none');
+  $('titleLbl').textContent = m === 'images' ? 'Título da apresentação' : 'Título da música';
+  $('fallback').style.display = 'none'; $('pcoUpWrap').style.display = 'none';
+  setGoLabel();
+  $('go').disabled = m === 'images' ? !images.length : !$('lyrics').value.trim();
+  if (m === 'lyrics') render();
+}
+[...$('fit').children].forEach(x => x.classList.toggle('on', x.dataset.v === fitMode));
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.v); });
+$('fit').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  fitMode = b.dataset.v; try { localStorage.setItem('lp_fit', fitMode); } catch (e) {}
+  [...$('fit').children].forEach(x => x.classList.toggle('on', x === b)); renderImages();
+});
+function renderImages() {
+  const list = $('imgList'); list.innerHTML = '';
+  images.forEach((im, i) => {
+    const d = document.createElement('div'); d.className = 'it';
+    const cv = renderSlide(im.src, fitMode, 320, 180);
+    d.appendChild(cv);
+    d.insertAdjacentHTML('beforeend', `<span class="n">Slide ${i + 1}</span><div class="ctl"><button data-a="up" data-i="${i}" title="Subir">▲</button><button data-a="down" data-i="${i}" title="Descer">▼</button><button data-a="del" data-i="${i}" title="Remover">✕</button></div><div class="nm">${esc(im.name)}</div>`);
+    list.appendChild(d);
+  });
+  if (appMode === 'images') $('go').disabled = !images.length;
+}
+$('imgList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const i = +b.dataset.i;
+  if (b.dataset.a === 'del') images.splice(i, 1);
+  if (b.dataset.a === 'up' && i > 0) [images[i - 1], images[i]] = [images[i], images[i - 1]];
+  if (b.dataset.a === 'down' && i < images.length - 1) [images[i + 1], images[i]] = [images[i], images[i + 1]];
+  renderImages();
+});
+// Decode a photo and shrink it right away (phones run out of memory with many 12-48 MP photos)
+async function loadImageFile(f) {
+  let src = null, url = null;
+  // some phone browsers never finish createImageBitmap for camera photos: give up after a few seconds
+  const timeout = (ms) => new Promise(res => setTimeout(() => res(null), ms));
+  try { src = typeof createImageBitmap === 'function' ? await Promise.race([createImageBitmap(f), timeout(4000)]) : null; } catch (e) { src = null; }
+  if (!src) {
+    url = URL.createObjectURL(f);
+    src = await new Promise((res, rej) => {
+      const im = new Image();
+      setTimeout(() => rej(new Error('o aparelho não conseguiu abrir esta imagem')), 15000);
+      im.onload = () => res(im);
+      im.onerror = () => rej(new Error(/heic|heif/i.test(f.type + f.name) ? 'formato HEIC não suportado neste aparelho' : 'formato de imagem não suportado'));
+      im.src = url;
+    });
+  }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  if (!w || !h) throw new Error('imagem vazia');
+  const k = Math.min(1, 2400 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  if (url) URL.revokeObjectURL(url);
+  return c;
+}
+async function pdfToCanvases(f) {
+  const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
+  const out = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const v1 = page.getViewport({ scale: 1 });
+    const scale = Math.min(3, 1920 / Math.max(v1.width, v1.height * 16 / 9));
+    const vp = page.getViewport({ scale: Math.max(scale, 1) });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    out.push(c);
+  }
+  return out;
+}
+// Windows app: wrap the background PowerPoint converter in a promise
+function wrapPptx() {
+  if (typeof window.pptxConvertStart === 'function' && typeof window.pptxToPdf !== 'function') {
+    const pend = {}; let nid = 1;
+    window.__pptxDone = (id, res, err) => { const q = pend[id]; delete pend[id]; if (!q) return; if (err) q.rej(new Error(err)); else q.res(res); };
+    window.pptxToPdf = (name, b64) => new Promise((res, rej) => { const id = nid++; pend[id] = { res, rej }; window.pptxConvertStart(id, name, b64); });
+  }
+}
+const isPpt = f => /\.(pptx|ppt|key|odp)$/i.test(f.name) || /presentation|powerpoint/i.test(f.type);
+async function pptToCanvases(f) {
+  if (typeof window.pptxToPdf !== 'function') {
+    const e = new Error('nopptx'); e.noConverter = true; throw e;
+  }
+  const u = new Uint8Array(await f.arrayBuffer());
+  let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+  const b64pdf = await window.pptxToPdf(f.name, btoa(bin));
+  const s = atob(b64pdf), pdf = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) pdf[i] = s.charCodeAt(i);
+  return pdfToCanvases(new Blob([pdf]));
+}
+const PPT_HELP = 'Aqui no navegador não dá para converter PowerPoint. Use o app de Mac ou Windows, ou abra o arquivo no PowerPoint/Keynote/Google Slides, exporte como PDF e adicione o PDF.';
+async function addImageFiles(files) {
+  files = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+  let added = 0, failed = [], n = 0;
+  toast(`Carregando ${files.length} arquivo${files.length > 1 ? 's' : ''}…`);
+  for (const f of files) {
+    n++; if (files.length > 1) toast(`Carregando ${n} de ${files.length}…`);
+    imgStatus(`Abrindo ${n} de ${files.length}: ${f.name || '(sem nome)'} · ${f.type || 'tipo?'} · ${Math.round((f.size || 0) / 1024)} KB`);
+    try {
+      if (isPpt(f)) {
+        toast(`Convertendo ${f.name}… pode levar alguns segundos`);
+        const pages = await pptToCanvases(f);
+        pages.forEach((c, i) => images.push({ name: `${f.name} — slide ${i + 1}`, src: c }));
+        added += pages.length;
+      } else if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+        const pages = await pdfToCanvases(f);
+        pages.forEach((c, i) => images.push({ name: `${f.name} — pág. ${i + 1}`, src: c }));
+        added += pages.length;
+      } else {
+        images.push({ name: f.name || `imagem ${n}`, src: await loadImageFile(f) }); added++;
+        renderImages();
+      }
+    } catch (e) {
+      if (e && e.noConverter) { renderImages(); toast(PPT_HELP); return; }
+      failed.push(f.name + (e && e.message ? ` (${e.message.slice(0, 160)})` : ''));
+    }
+  }
+  renderImages();
+  imgStatus(failed.length ? `Não consegui abrir: ${failed.join(', ')}` : added ? `${added} slide(s) adicionado(s)` : 'Nenhum arquivo recebido');
+  toast(failed.length ? `${added} adicionada(s). Não consegui abrir: ${failed.join(', ')}` : added ? `${added} slide${added > 1 ? 's' : ''} adicionado${added > 1 ? 's' : ''}` : 'Nenhum arquivo recebido — tente escolher de novo');
+}
+
+$('imgPdf').addEventListener('click', () => $('imgPdfFile').click());
+$('imgFile2').addEventListener('change', e => { const fs = e.target.files; imgStatus(`Recebi ${fs ? fs.length : 0} arquivo(s)`); if (fs && fs.length) addImageFiles(fs); setTimeout(() => { e.target.value = ''; }, 500); });
+function imgStatus(t) { const s = $('imgStatus'); if (s) s.textContent = t; }
+window.addEventListener('error', ev => imgStatus('Erro: ' + (ev.message || ev.error || '')));
+window.addEventListener('unhandledrejection', ev => imgStatus('Erro: ' + ((ev.reason && ev.reason.message) || ev.reason || '')));
+$('imgPdfFile').addEventListener('change', e => { const fs = e.target.files; if (fs && fs.length) addImageFiles(fs); e.target.value = ''; });
+$('pptAdd').addEventListener('click', () => { if (typeof window.pptxToPdf !== 'function') { toast(PPT_HELP); return; } $('pptFile').click(); });
+$('pptFile').addEventListener('change', e => { const fs = e.target.files; if (fs && fs.length) addImageFiles(fs); e.target.value = ''; });
+$('imgFile').addEventListener('change', e => { const fs = e.target.files; imgStatus(`Recebi ${fs ? fs.length : 0} arquivo(s)`); if (fs && fs.length) addImageFiles(fs); setTimeout(() => { e.target.value = ''; }, 500); });
+['dragenter', 'dragover'].forEach(t => $('imgCard').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('imgCard').addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('imgCard').addEventListener('drop', e => { const fs = e.dataTransfer && e.dataTransfer.files; if (fs && fs.length) addImageFiles(fs); });
+
+$('lps').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  lps = +b.dataset.v; [...$('lps').children].forEach(x => x.classList.toggle('on', x === b)); render();
+});
+['title', 'author', 'lyrics', 'size', 'color', 'bold', 'upper'].forEach(id => $(id).addEventListener('input', render));
+function applyBlank() {
+  [...$('blank').children].forEach(b => b.classList.toggle('on', b.dataset.v === blankMode));
+  $('lps').style.opacity = blankMode === 'slide' ? .4 : 1;
+  $('blankHint').textContent = blankMode === 'slide'
+    ? 'Cada bloco vira um slide, do tamanho que você deixar. Deixe 2 linhas em branco (ou um título como [Refrão]) para começar outra parte. "Linhas por slide" não é usado.'
+    : 'Cada estrofe vira uma parte, cortada em slides conforme "Linhas por slide".';
+}
+$('blank').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  blankMode = b.dataset.v; overrides = {}; applyBlank(); render();
+});
+function applySpell() {
+  for (const id of ['lyrics', 'edText', 'title']) {
+    const el = $(id);
+    el.spellcheck = spellLang !== 'off';
+    if (spellLang === 'off' || spellLang === 'auto') el.removeAttribute('lang'); else el.setAttribute('lang', spellLang);
+    // force the browser to re-check with the new language
+    el.spellcheck = !el.spellcheck; void el.offsetWidth; el.spellcheck = spellLang !== 'off';
+  }
+  [...$('spell').children].forEach(b => b.classList.toggle('on', b.dataset.v === spellLang));
+}
+$('spell').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  spellLang = b.dataset.v; applySpell(); render();
+  if (spellLang !== 'off') { const l = $('lyrics'); const pos = l.selectionStart; l.focus(); try { l.setSelectionRange(pos, pos); } catch (err) {} }
+});
+function cleanChords(silentIfNone) {
+  const r = stripChords($('lyrics').value);
+  if (!r.removed) { if (!silentIfNone) toast('Nenhuma cifra encontrada'); return; }
+  $('lyrics').value = r.text; overrides = {}; render();
+  toast(`${r.removed} linha${r.removed > 1 ? 's' : ''} de cifra removida${r.removed > 1 ? 's' : ''}`);
+}
+$('lyrics').addEventListener('paste', () => { if ($('noChords').checked) setTimeout(() => cleanChords(true), 0); });
+$('noChords').addEventListener('change', () => { if ($('noChords').checked) cleanChords(true); render(); });
+$('pdfBtn').addEventListener('click', () => $('pdfFile').click());
+$('pdfFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'Lendo…';
+  try {
+    const r = await pdfToLyrics(new Uint8Array(await f.arrayBuffer()), { removeChords: $('noChords').checked });
+    if (!r.text) throw new Error('nenhum texto encontrado (PDF pode ser imagem)');
+    $('title').value = r.title || f.name.replace(/\.pdf$/i, '').replace(/\s*-\s*lyrics$/i, '');
+    $('lyrics').value = r.text; overrides = {}; $('fallback').style.display = 'none';
+    pcoCtx = null; $('pcoUpWrap').style.display = 'none';
+    render();
+    toast((r.headers ? 'PDF importado com os títulos das partes' : 'PDF importado — divisão automática') + (r.chordLines ? ` · ${r.chordLines} linhas de cifra removidas` : ''));
+  } catch (err) { toast('Não consegui ler o PDF: ' + (err && err.message || err)); }
+  btn.disabled = false; btn.textContent = '📄 Importar PDF';
+});
+$('clear').addEventListener('click', () => $('cf').classList.add('show'));
+$('cfNo').addEventListener('click', () => $('cf').classList.remove('show'));
+$('cfYes').addEventListener('click', () => {
+  pcoCtx = null; $('pcoUpWrap').style.display = 'none';
+  if (appMode === 'images') { images = []; renderImages(); } $('title').value = ''; $('author').value = ''; $('lyrics').value = ''; overrides = {}; $('cf').classList.remove('show'); $('fallback').style.display = 'none'; render(); });
+
+try {
+  const d = JSON.parse(store.get('lp_draft') || 'null');
+  if (d) {
+    if (d.s) $('size').value = d.s; if (d.c) $('color').value = d.c; $('bold').checked = d.b !== false; $('upper').checked = !!d.u;
+    if (d.sp) spellLang = d.sp;
+    if (d.bm) blankMode = d.bm;
+    if (d.nc === false) $('noChords').checked = false;
+    if (d.lps) { lps = d.lps; [...$('lps').children].forEach(x => x.classList.toggle('on', +x.dataset.v === lps)); }
+  }
+} catch (e) {}
+applySpell();
+applyBlank();
+render();
+
+// ---------- desktop apps (Mac / Windows) ----------
+// The Windows window can load the page a moment before the app's functions are
+// attached, so keep checking for a few seconds instead of deciding only once.
+let desktopReady = false, folderReady = false;
+window.onFolderChosen = f => { $('folderPath').textContent = f; $('pickFolder').disabled = false; toast('Pasta: ' + f); };
+$('pickFolder').addEventListener('click', () => { $('pickFolder').disabled = true; window.chooseFolder(); });
+function wrapUpd() {
+  if (typeof window.updStart === 'function' && typeof window.updCall !== 'function') {
+    const pend = {}; let nid = 1;
+    window.__updDone = (id, res, err) => { const q = pend[id]; delete pend[id]; if (!q) return; if (err) q.rej(new Error(err)); else q.res(res); };
+    window.updCall = kind => new Promise((res, rej) => { const id = nid++; pend[id] = { res, rej }; window.updStart(id, kind); });
+  }
+}
+let updChecked = false;
+async function checkForUpdate() {
+  if (updChecked || typeof window.updCall !== 'function') return;
+  updChecked = true;
+  let info;
+  try { info = JSON.parse(await window.updCall('check')); } catch (e) { return; }
+  if (!info || !info.newer) return;
+  $('updMsg').textContent = `Nova versão ${info.latest} disponível (você tem ${info.current})`;
+  $('updBar').style.display = 'flex';
+  $('updX').onclick = () => { $('updBar').style.display = 'none'; };
+  $('updGo').onclick = async () => {
+    $('updGo').disabled = true; $('updX').style.display = 'none';
+    $('updMsg').textContent = 'Baixando e instalando a atualização…';
+    try {
+      await window.updCall('install');
+      $('updMsg').textContent = 'Atualizado! Reabrindo o app…';
+      $('updGo').style.display = 'none';
+      // Mac: wait for the new local server, then reload. Windows restarts the window by itself.
+      const t0 = Date.now();
+      const poll = setInterval(async () => {
+        try { const r = await fetch('/api/ping', { cache: 'no-store' }); if (r.ok && Date.now() - t0 > 2500) { clearInterval(poll); location.reload(); } } catch (e) {}
+      }, 800);
+    } catch (e) {
+      $('updMsg').textContent = 'Erro na atualização: ' + (e.message || e);
+      $('updGo').disabled = false; $('updGo').textContent = 'Tentar de novo'; $('updX').style.display = '';
+    }
+  };
+}
+function setupDesktop() {
+  wrapPco(); wrapPptx(); wrapUpd();
+  if (typeof window.updCall === 'function') checkForUpdate();
+  if (!folderReady && typeof window.getFolder === 'function') {
+    folderReady = true;
+    $('folderCard').style.display = 'block';
+    Promise.resolve(window.getFolder()).then(f => { $('folderPath').textContent = f; }).catch(() => {});
+  }
+  if (typeof window.pcoCall === 'function') $('pcoBtn').style.display = '';
+  setGoLabel();
+  desktopReady = folderReady && typeof window.pcoCall === 'function' && typeof window.saveFile === 'function';
+}
+setupDesktop();
+let desktopTries = 0;
+const desktopTimer = setInterval(() => {
+  setupDesktop();
+  if (desktopReady || ++desktopTries > 40) clearInterval(desktopTimer);
+}, 250);
+</script>
+</body>
+</html>

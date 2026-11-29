@@ -1,0 +1,13 @@
+#!/bin/bash
+# Starts the background server (if not running) and opens the app page in the browser.
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+URL="http://127.0.0.1:47832/"
+if ! /usr/bin/curl -s -m 1 "${URL}api/ping" >/dev/null 2>&1; then
+  ( nohup "$DIR/Resources/letrapro-server" >/dev/null 2>&1 & )
+  for i in $(seq 1 25); do
+    /usr/bin/curl -s -m 1 "${URL}api/ping" >/dev/null 2>&1 && break
+    sleep 0.2
+  done
+fi
+/usr/bin/open "$URL"
+exit 0
