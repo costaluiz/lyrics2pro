@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const AppVersion = "1.1.0"
+const AppVersion = "1.1.1"
 const repoRaw = "https://raw.githubusercontent.com/costaluiz/lyrics2pro/main/"
 
 type relInfo struct {

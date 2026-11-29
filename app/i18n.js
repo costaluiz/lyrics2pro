@@ -13,7 +13,7 @@
     'Ex.: Nome da Música': ['E.g.: Song Name', 'Ej.: Nombre de la canción'],
     'Ex.: Ministério...': ['E.g.: Ministry...', 'Ej.: Ministerio...'],
     // images card
-    'Imagens (cada uma vira um slide 16:9)': ['Images (1 per 16:9 slide)', 'Imágenes (1 por diapositiva 16:9)'],
+    'Imagens (cada uma vira um slide 16:9)': ['Images (each one becomes a 16:9 slide)', 'Imágenes (cada una es una diapositiva 16:9)'],
     '➕ Fotos/Imagens': ['➕ Photos/Images', '➕ Fotos/Imágenes'],
     'Ajuste para 16:9': ['Fit to 16:9', 'Ajuste a 16:9'],
     'Esticar (stretch)': ['Stretch to fill', 'Estirar (stretch)'],
