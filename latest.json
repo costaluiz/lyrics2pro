@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "notes": "Botões da aba Imagens não saem mais da tela no celular",
+  "version": "1.2.0",
+  "notes": "Novo: exportar para EasyWorship (.txt) e OpenLP/FreeShow (OpenLyrics .xml)",
   "win": "dist/Letra-ProPresenter-win.zip",
   "mac": "dist/Letra-ProPresenter-dmg.zip"
 }

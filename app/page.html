@@ -179,7 +179,12 @@ Outra linha do refrão
 </div>
 
 <div class="card lyr-only">
-  <label class="f">Linhas por slide</label>
+  <label class="f">Programa de projeção</label>
+  <div class="seg" id="fmt">
+    <button data-v="pro" class="on">ProPresenter</button><button data-v="ew">EasyWorship</button><button data-v="ol">OpenLP</button>
+  </div>
+  <div class="hint" id="fmtHint"></div>
+  <label class="f mt">Linhas por slide</label>
   <div class="seg" id="lps">
     <button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button>
   </div>
@@ -189,9 +194,11 @@ Outra linha do refrão
   </div>
   <div class="hint" id="blankHint"></div>
   <div class="mt">
+    <div id="proOpts">
     <div class="opt"><span>Tamanho da fonte</span><input type="range" id="size" min="30" max="110" step="2" value="50"></div>
     <div class="opt"><span>Cor do texto</span><input type="color" id="color" value="#f8f8ff"></div>
     <div class="opt"><span>Negrito</span><label class="sw"><input type="checkbox" id="bold" checked><i></i></label></div>
+    </div>
     <div class="opt"><span>MAIÚSCULAS</span><label class="sw"><input type="checkbox" id="upper"><i></i></label></div>
   </div>
 </div>
@@ -285,7 +292,7 @@ function render() {
   }).join('');
   $('arr').textContent = order.length !== groups.length ? 'Ordem: ' + order.map(g => g.name).join(' → ') : '';
   // only settings are remembered; title, author and lyrics always start empty
-  store.set('lp_draft', JSON.stringify({ lps, s: o.size, c: o.color, b: o.bold, u: o.upper, sp: spellLang, bm: blankMode, nc: $('noChords').checked }));
+  store.set('lp_draft', JSON.stringify({ lps, s: o.size, c: o.color, b: o.bold, u: o.upper, sp: spellLang, bm: blankMode, nc: $('noChords').checked, fm: outFmt }));
 }
 $('preview').addEventListener('change', e => {
   const sel = e.target.closest('select[data-key]'); if (!sel) return;
@@ -547,7 +554,7 @@ $('pcoClose').addEventListener('click', () => $('pco').classList.remove('show'))
 var pcoCtx = null, lastSaved = null;
 function offerPcoUpload() {
   if (!pcoCtx || !lastSaved || typeof window.pcoCall !== 'function' || appMode !== 'lyrics') { $('pcoUpWrap').style.display = 'none'; return; }
-  $('pcoUp').disabled = false; $('pcoUp').textContent = '⬆ Enviar o .pro para o Planning Center';
+  $('pcoUp').disabled = false; $('pcoUp').textContent = '⬆ Enviar o arquivo para o Planning Center';
   $('pcoUpHint').textContent = `Anexa "${lastSaved.name}" aos arquivos de "${pcoCtx.t}"${pcoCtx.an ? ' (' + pcoCtx.an + ')' : ''}.`;
   $('pcoUpWrap').style.display = 'block';
 }
@@ -660,8 +667,9 @@ $('go').addEventListener('click', async () => {
     return;
   }
   let res;
-  try { res = buildPro(o); } catch (e) { toast('Não foi possível gerar: ' + e.message); return; }
-  await saveOutput(name, 'pro', res.bytes, `${res.slides} slides`);
+  const build = outFmt === 'ew' ? buildTxt : outFmt === 'ol' ? buildOpenLyrics : buildPro;
+  try { res = build(o); } catch (e) { toast('Não foi possível gerar: ' + e.message); return; }
+  await saveOutput(name, FMT[outFmt].ext, res.bytes, `${res.slides} slides`);
 });
 
 // ---------- images mode ----------
@@ -704,7 +712,22 @@ function renderSlide(src, mode, W = 1920, H = 1080) {
 function canvasToJpeg(c) {
   return new Promise((res, rej) => c.toBlob(async b => { if (!b) return rej(new Error('falha ao gerar JPEG')); res(new Uint8Array(await b.arrayBuffer())); }, 'image/jpeg', 0.9));
 }
-function setGoLabel() { $('go').textContent = appMode === 'images' ? 'Gerar pacote .probundle' : (typeof window.saveFile === 'function' ? 'Salvar arquivo .pro' : 'Gerar arquivo .pro'); }
+const FMT = { pro: { ext: 'pro' }, ew: { ext: 'txt' }, ol: { ext: 'xml' } };
+let outFmt = 'pro';
+function setGoLabel() {
+  const ext = FMT[outFmt].ext;
+  $('go').textContent = appMode === 'images' ? 'Gerar pacote .probundle' : (typeof window.saveFile === 'function' ? 'Salvar arquivo .' + ext : 'Gerar arquivo .' + ext);
+}
+function applyFmt() {
+  [...$('fmt').children].forEach(b => b.classList.toggle('on', b.dataset.v === outFmt));
+  $('proOpts').style.display = outFmt === 'pro' ? '' : 'none';
+  $('fmtHint').textContent = outFmt === 'pro'
+    ? 'Arquivo .pro do ProPresenter 7. O FreeShow também abre este arquivo.'
+    : outFmt === 'ew'
+    ? 'Arquivo .txt com os títulos das partes (Verse 1, Chorus…). No EasyWorship: crie uma música nova e use Importar. Também serve para Proclaim e MediaShout.'
+    : 'Arquivo OpenLyrics (.xml). No OpenLP: Arquivo → Importar → Música → OpenLyrics. O FreeShow também importa este formato.';
+  setGoLabel();
+}
 function setMode(m) {
   appMode = m;
   [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.v === m));
@@ -858,6 +881,10 @@ function applyBlank() {
     ? 'Cada bloco vira um slide, do tamanho que você deixar. Deixe 2 linhas em branco (ou um título como [Refrão]) para começar outra parte. "Linhas por slide" não é usado.'
     : 'Cada estrofe vira uma parte, cortada em slides conforme "Linhas por slide".';
 }
+$('fmt').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  outFmt = b.dataset.v; applyFmt(); render();
+});
 $('blank').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   blankMode = b.dataset.v; overrides = {}; applyBlank(); render();
@@ -913,12 +940,14 @@ try {
     if (d.s) $('size').value = d.s; if (d.c) $('color').value = d.c; $('bold').checked = d.b !== false; $('upper').checked = !!d.u;
     if (d.sp) spellLang = d.sp;
     if (d.bm) blankMode = d.bm;
+    if (d.fm && FMT[d.fm]) outFmt = d.fm;
     if (d.nc === false) $('noChords').checked = false;
     if (d.lps) { lps = d.lps; [...$('lps').children].forEach(x => x.classList.toggle('on', +x.dataset.v === lps)); }
   }
 } catch (e) {}
 applySpell();
 applyBlank();
+applyFmt();
 render();
 
 // ---------- desktop apps (Mac / Windows) ----------

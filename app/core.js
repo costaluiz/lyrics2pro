@@ -486,4 +486,62 @@ function editLyrics(text, slideLines, newLines) {
   return { text: src.join('\n'), count: runs.length };
 }
 
-if (typeof module !== 'undefined') module.exports = { buildBundle, buildImagePro, zipMany, buildPro, parseLyrics, zip, makeRTF, editLyrics, findRuns, prepBlankLines, isChordLine, stripChords };
+
+// ---------- other worship programs ----------
+function songStructure({ text, linesPerSlide = 2, upper, overrides, blankSlides }) {
+  if (upper) text = text.toLocaleUpperCase('pt-BR');
+  if (blankSlides) { text = prepBlankLines(text); linesPerSlide = 99; }
+  const { groups, order } = parseLyrics(text, linesPerSlide, overrides);
+  if (!groups.length) throw new Error('empty');
+  return { groups, order };
+}
+const utf8 = s => new TextEncoder().encode(s);
+// EasyWorship (and Proclaim, MediaShout, ProPresenter, OpenLP "CCLI SongSelect" import):
+// title, blank line, then each part in the order it is sung: a label line, then its lines.
+// A blank line inside a part starts a new slide (EasyWorship splits slides on blank lines).
+function buildTxt({ title, author, ...o }) {
+  const { groups, order } = songStructure(o);
+  const out = [title, ''];
+  for (const g of order) {
+    out.push(g.name);
+    g.slides.forEach((sl, i) => { if (i) out.push(''); out.push(...sl); });
+    out.push('');
+  }
+  const n = order.reduce((k, g) => k + g.slides.length, 0);
+  return { bytes: utf8('﻿' + out.join('\r\n').replace(/(\r\n)+$/, '') + '\r\n'), slides: n, groups };
+}
+// OpenLP / FreeShow / others: OpenLyrics 0.8 XML (each part once, plus the sung order)
+const OL_TYPES = [[/pr[eé][- ]?(chorus|refr|coro|estribillo)/i, 'p'], [/chorus|coro|refr|estribillo/i, 'c'], [/bridge|ponte|puente/i, 'b'],
+  [/intro/i, 'i'], [/ending|outro|final|encerr/i, 'e'], [/verse|verso|estrofe|estrofa|parte/i, 'v']];
+function buildOpenLyrics({ title, author, ...o }) {
+  const { groups, order } = songStructure(o);
+  const x = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const count = {}, names = new Map();
+  for (const g of groups) {
+    let t = 'o';
+    for (const [re, k] of OL_TYPES) if (re.test(g.name)) { t = k; break; }
+    const m = g.name.match(/(\d+)\s*$/);
+    let n = m ? +m[1] : (count[t] || 0) + 1;
+    while ([...names.values()].includes(t + n)) n++;
+    count[t] = Math.max(count[t] || 0, n);
+    names.set(g, t + n);
+  }
+  const now = new Date().toISOString().replace(/\.\d+Z$/, '');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<song xmlns="http://openlyrics.info/namespace/2009/song" version="0.8" createdIn="Letra ProPresenter" modifiedIn="Letra ProPresenter" modifiedDate="${now}">
+  <properties>
+    <titles><title>${x(title)}</title></titles>${author ? `
+    <authors><author>${x(author)}</author></authors>` : ''}
+    <verseOrder>${order.map(g => names.get(g)).join(' ')}</verseOrder>
+  </properties>
+  <lyrics>
+${groups.map(g => `    <verse name="${names.get(g)}">
+${g.slides.map((sl, i) => `      <lines${i < g.slides.length - 1 ? ' break="optional"' : ''}>${sl.map(x).join('<br/>')}</lines>`).join('\n')}
+    </verse>`).join('\n')}
+  </lyrics>
+</song>
+`;
+  return { bytes: utf8(xml), slides: groups.reduce((k, g) => k + g.slides.length, 0), groups };
+}
+
+if (typeof module !== 'undefined') module.exports = { buildBundle, buildImagePro, zipMany, buildPro, parseLyrics, zip, makeRTF, editLyrics, findRuns, prepBlankLines, isChordLine, stripChords, buildTxt, buildOpenLyrics };

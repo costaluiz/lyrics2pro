@@ -12,7 +12,8 @@ Web, Windows and Mac versions. Interface in Portuguese, English and Spanish.
 **Features:** paste lyrics or import a PDF (chords removed automatically) · automatic verse/chorus/bridge split ·
 right-click to set ProPresenter groups (Verse 1, Chorus, Bridge…) · edit, split and delete slides ·
 Planning Center integration (read songs from the service plan, send the .pro back) ·
-photos, PDF or PowerPoint → `.probundle` in 16:9 · PT / EN / ES interface · auto-update.
+photos, PDF or PowerPoint → `.probundle` in 16:9 ·
+export to **EasyWorship** (`.txt`, also Proclaim/MediaShout) and **OpenLP / FreeShow** (OpenLyrics `.xml`) · PT / EN / ES interface · auto-update.
 
 Web version (phone): https://claude.ai/artifact/Y8dv5oZAh8TZxGrT2uqLG3
 
