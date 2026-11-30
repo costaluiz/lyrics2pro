@@ -4,6 +4,6 @@
   "win": "dist/lyrics2pro-win.zip",
   "mac": "dist/Letra-ProPresenter-dmg.zip",
   "mac-app": "dist/lyrics2pro-mac.zip",
-  "android-version": "1.0.0",
+  "android-version": "1.0.1",
   "android": "dist/lyrics2pro.apk"
 }

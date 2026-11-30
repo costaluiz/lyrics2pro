@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 rm -rf build && mkdir -p build/res build/gen build/classes build/dex
 cp /home/claude/app/index.html assets/index.html
 $BT/aapt2 compile --dir res -o build/res/res.zip
-$BT/aapt2 link -I $JAR --manifest AndroidManifest.xml --min-sdk-version 29 --target-sdk-version 36 --version-code 1 --version-name 1.0.0 -A assets -o build/base.apk --java build/gen build/res/res.zip --auto-add-overlay
+$BT/aapt2 link -I $JAR --manifest AndroidManifest.xml --min-sdk-version 29 --target-sdk-version 36 --version-code 2 --version-name 1.0.1 -A assets -o build/base.apk --java build/gen build/res/res.zip --auto-add-overlay
 javac -nowarn -source 11 -target 11 -encoding UTF-8 -classpath $JAR -d build/classes $(find src build/gen -name '*.java') 2>&1 | grep -v "warning: \[options\]" || true
 $BT/d8 --release --min-api 29 --lib $JAR --output build/dex $(find build/classes -name '*.class')
 cp build/base.apk build/unsigned.apk

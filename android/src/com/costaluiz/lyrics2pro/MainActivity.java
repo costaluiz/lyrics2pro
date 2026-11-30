@@ -53,7 +53,7 @@ import java.util.Map;
 // browser can't do: Planning Center, saving straight to Downloads, sharing, receiving files
 // from other apps, picking many photos at once, and updates from GitHub.
 public class MainActivity extends Activity {
-    static final String VERSION = "1.0.0";
+    static final String VERSION = "1.0.1";
     static final String BASE = "https://costaluiz.github.io/lyrics2pro/";
     static final String RAW = "https://raw.githubusercontent.com/costaluiz/lyrics2pro/main/";
     static final int PICK = 1;
@@ -68,6 +68,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // if the app crashed last time, show why (so it can be reported) and keep a log
+        final File crash = new File(getFilesDir(), "crash.txt");
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try (java.io.PrintWriter w = new java.io.PrintWriter(crash)) { e.printStackTrace(w); } catch (Exception x) { }
+            if (prev != null) prev.uncaughtException(t, e);
+        });
+        if (crash.exists()) {
+            try {
+                String txt = new String(readAll(new FileInputStream(crash)), StandardCharsets.UTF_8);
+                crash.delete();
+                new android.app.AlertDialog.Builder(this).setTitle("lyrics2pro fechou da última vez")
+                        .setMessage(txt.length() > 1500 ? txt.substring(0, 1500) : txt).setPositiveButton("OK", null).show();
+            } catch (Exception x) { }
+        }
         web = new WebView(this);
         web.setBackgroundColor(0xFF0E0F13);
         setContentView(web);
@@ -155,10 +170,12 @@ public class MainActivity extends Activity {
     }
 
     boolean online() {
-        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
-        if (cm == null || cm.getActiveNetwork() == null) return false;
-        NetworkCapabilities c = cm.getNetworkCapabilities(cm.getActiveNetwork());
-        return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        try {
+            ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+            if (cm == null || cm.getActiveNetwork() == null) return false;
+            NetworkCapabilities c = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) { return true; }
     }
 
     @Override
