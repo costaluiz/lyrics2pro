@@ -1,4 +1,9 @@
 index.html
+!docs/index.html
 *.exe
 *.dmg
 letrapro-server
+android/build/
+android/assets/
+*.jks
+pass.txt

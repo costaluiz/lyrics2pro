@@ -96,6 +96,7 @@
   .updbar span { flex: 1; }
   .updbar button { background: #3fae5a; color: #fff; border: 0; border-radius: 8px; padding: 7px 11px; font-weight: 600; cursor: pointer; }
   .updbar #updX { background: transparent; color: inherit; padding: 4px 6px; }
+  .android #pickFolder { display: none; }
   .langsw { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
   .langsw button { background: transparent; color: inherit; border: 0; padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer; opacity: .6; }
   .langsw button.on { background: var(--line); opacity: 1; }
@@ -210,7 +211,7 @@ Outra linha do refrão
     <div id="folderPath" style="flex:1;font-size:14px;word-break:break-all;color:var(--text)"></div>
     <button class="btn ghost" id="pickFolder" style="flex:0 0 auto;padding:10px 14px;font-size:14px">Escolher…</button>
   </div>
-  <div class="hint">Os arquivos .pro são salvos aqui. O app lembra a pasta escolhida.</div>
+  <div class="hint" id="folderHint">Os arquivos .pro são salvos aqui. O app lembra a pasta escolhida.</div>
 </div>
 
 <div class="card lyr-only">
@@ -627,7 +628,7 @@ async function saveOutput(name, ext, bytes, summary) {
     try {
       let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
       const path = await window.saveFile(name + '.' + ext, btoa(bin));
-      const a = $('dl'); a.textContent = 'Abrir pasta'; a.href = '#';
+      const a = $('dl'); a.textContent = window.__androidApp ? 'Compartilhar' : 'Abrir pasta'; a.href = '#';
       a.onclick = ev => { ev.preventDefault(); window.showInFolder(path); };
       $('fallback').style.display = 'block';
       toast(`Salvo: ${path.split(/[\\/]/).pop()} (${summary})`);
@@ -952,6 +953,40 @@ applyFmt();
 render();
 
 // ---------- desktop apps (Mac / Windows) ----------
+// ---------- GitHub Pages: installable app + works offline ----------
+if (/github\.io$/.test(location.hostname)) {
+  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+  const t = document.createElement('link'); t.rel = 'apple-touch-icon'; t.href = 'icon-192.png'; document.head.appendChild(t);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+// ---------- Android app (lyrics2pro APK): same functions as the desktop apps ----------
+if (window.AndroidBridge) {
+  const A = window.AndroidBridge;
+  const unwrap = s => { const r = JSON.parse(s); if (r.err) throw new Error(r.err); return r.res; };
+  window.__androidApp = true;
+  document.documentElement.classList.add('android');
+  $('folderHint').textContent = 'Os arquivos ficam na pasta Download/lyrics2pro do celular. Depois de salvar, toque em Compartilhar para mandar para o WhatsApp, Drive ou e-mail.';
+  window.getFolder = () => A.getFolder();
+  window.chooseFolder = () => false;
+  window.saveFile = (name, b64) => unwrap(A.saveFile(name, b64));
+  window.showInFolder = p => A.share(p);
+  window.pcoStart = (id, k, a) => A.pcoStart(id, k, a || '');
+  window.updStart = (id, k) => A.updStart(id, k);
+  // files shared to the app from other apps (WhatsApp, Planning Center, Photos…)
+  window.__androidShare = async list => {
+    const files = [];
+    for (const f of list) {
+      try { const b = await (await fetch(f.url)).blob(); files.push(new File([b], f.name, { type: f.type || b.type })); } catch (e) {}
+    }
+    if (!files.length) return;
+    const isPdf = f => /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+    if (files.length === 1 && isPdf(files[0])) {
+      setMode('lyrics');
+      const dt = new DataTransfer(); dt.items.add(files[0]);
+      $('pdfFile').files = dt.files; $('pdfFile').dispatchEvent(new Event('change'));
+    } else { setMode('images'); addImageFiles(files); }
+  };
+}
 // The Windows window can load the page a moment before the app's functions are
 // attached, so keep checking for a few seconds instead of deciding only once.
 let desktopReady = false, folderReady = false;
@@ -979,6 +1014,7 @@ async function checkForUpdate() {
     $('updMsg').textContent = 'Baixando e instalando a atualização…';
     try {
       await window.updCall('install');
+      if (window.__androidApp) { $('updMsg').textContent = 'Toque em Instalar na janela do Android'; $('updGo').style.display = 'none'; return; }
       $('updMsg').textContent = 'Atualizado! Reabrindo o app…';
       $('updGo').style.display = 'none';
       // Mac: wait for the new local server, then reload. Windows restarts the window by itself.

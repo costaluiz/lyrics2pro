@@ -3,5 +3,7 @@
   "notes": "Novo nome: lyrics2pro, com ícone novo",
   "win": "dist/lyrics2pro-win.zip",
   "mac": "dist/Letra-ProPresenter-dmg.zip",
-  "mac-app": "dist/lyrics2pro-mac.zip"
+  "mac-app": "dist/lyrics2pro-mac.zip",
+  "android-version": "1.0.0",
+  "android": "dist/lyrics2pro.apk"
 }

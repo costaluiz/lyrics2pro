@@ -17,13 +17,14 @@ Planning Center integration (read songs from the service plan, send the .pro bac
 photos, PDF or PowerPoint → `.probundle` in 16:9 ·
 export to **EasyWorship** (`.txt`, also Proclaim/MediaShout) and **OpenLP / FreeShow** (OpenLyrics `.xml`) · PT / EN / ES interface · auto-update.
 
-Web version (phone): https://claude.ai/artifact/Y8dv5oZAh8TZxGrT2uqLG3
+Web version (any browser, installable on the phone): https://costaluiz.github.io/lyrics2pro/
 
 ## Download
 - Windows: [dist/lyrics2pro-win.zip](dist/lyrics2pro-win.zip) → unzip and run `lyrics2pro.exe`
+- Android: [dist/lyrics2pro.apk](dist/lyrics2pro.apk) → open it on the phone and allow the install (adds Planning Center, saving and sharing files)
 - Mac (Intel): [dist/lyrics2pro-mac.zip](dist/lyrics2pro-mac.zip) → unzip, open the `.dmg`, drag `lyrics2pro` to Applications
 
-The desktop apps read `latest.json` when they open and offer a one-click update.
+The desktop and Android apps read `latest.json` when they open and offer a one-click update.
 
 ## Publishing an update
 Bump `AppVersion` in `win/update.go` and `mac/update.go`, build, replace the zips in `dist/` (`Letra-ProPresenter-*.zip` stay for installs made before the rename)
