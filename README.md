@@ -20,9 +20,9 @@ export to **EasyWorship** (`.txt`, also Proclaim/MediaShout) and **OpenLP / Free
 Web version (any browser, installable on the phone): https://costaluiz.github.io/lyrics2pro/
 
 ## Download
-- Windows: [dist/lyrics2pro-win.zip](dist/lyrics2pro-win.zip) → unzip and run `lyrics2pro.exe`
-- Android: [dist/lyrics2pro.apk](dist/lyrics2pro.apk) → open it on the phone and allow the install (adds Planning Center, saving and sharing files)
-- Mac (Intel): [dist/lyrics2pro-mac.zip](dist/lyrics2pro-mac.zip) → unzip, open the `.dmg`, drag `lyrics2pro` to Applications
+- Windows: **[⬇ Download for Windows](https://github.com/costaluiz/lyrics2pro/raw/main/dist/lyrics2pro-win.zip)** → unzip and run `lyrics2pro.exe`
+- Android: **[⬇ Download for Android](https://github.com/costaluiz/lyrics2pro/raw/main/dist/lyrics2pro.apk)** → open it on the phone and allow the install (adds Planning Center, saving and sharing files)
+- Mac (Intel): **[⬇ Download for Mac](https://github.com/costaluiz/lyrics2pro/raw/main/dist/lyrics2pro-mac.zip)** → unzip, open the `.dmg`, drag `lyrics2pro` to Applications
 
 The desktop and Android apps read `latest.json` when they open and offer a one-click update.
 
